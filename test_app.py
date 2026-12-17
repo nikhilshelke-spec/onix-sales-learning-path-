@@ -26,7 +26,9 @@ def run_tests() -> None:
         res = client.get("/")
         assert res.status_code == 200
         html = res.get_data(as_text=True)
-        assert "Onix Sales New Joiner Training Program (101 / 201 / 301)" in html
+        assert "The Onix Sales Team Learning Path" in html
+        assert "Cloud to Close" in html
+        assert "Wingspan 2.0" in html
         assert "Created by" in html and "Onix L&amp;D Team" in html
         assert "/admin" not in html, "Associate view must NEVER expose /admin links!"
         assert "101" in html and "201" in html and "301" in html

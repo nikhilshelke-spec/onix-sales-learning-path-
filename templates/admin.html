@@ -167,7 +167,7 @@
               <option value="101">101 Foundation</option>
               <option value="201">201 Build</option>
               <option value="301">301 Lead</option>
-              <option value="Extra">Extra Catalog</option>
+              <option value="Extra">Electives</option>
             </select>
             <select id="filterRelevant" class="input-sm" style="min-width:130px;" onchange="renderReportTables()">
               <option value="ALL">All (Yes &amp; No)</option>
@@ -231,7 +231,7 @@
             <option value="101">101 Foundation</option>
             <option value="201">201 Build</option>
             <option value="301">301 Lead</option>
-            <option value="Extra">Extra Recommended Catalog</option>
+            <option value="Extra">Electives (Any Time)</option>
           </select>
         </div>
         <div>
@@ -405,11 +405,11 @@
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
             <div>
               <h2 class="section-card-title" style="margin:0;">${escapeHtml(ex.title)}</h2>
-              <p style="margin:2px 0 0;font-size:13px;color:var(--onix-muted);">Optional post-301 courses shown at the bottom of the Associate page.</p>
+              <p style="margin:2px 0 0;font-size:13px;color:var(--onix-muted);">Optional electives shown at the bottom of the Associate page.</p>
             </div>
             <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--onix-navy);cursor:pointer;">
               <input type="checkbox" id="extraEnabledToggle" ${ex.enabled ? "checked" : ""} />
-              Show Extra Catalog to Associates
+              Show Electives to Associates
             </label>
           </div>
           ${ex.courses.map((c) => renderCourseEditorCard(c, true)).join("")}

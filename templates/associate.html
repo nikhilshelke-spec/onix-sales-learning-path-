@@ -32,7 +32,7 @@
         </a>
         {% endfor %}
         {% if curriculum.extra_courses.enabled and curriculum.extra_courses.courses %}
-        <a href="#level-extra" class="nav-pill">Extra Catalog</a>
+        <a href="#level-extra" class="nav-pill">Electives</a>
         {% endif %}
         <a href="#suggestions-section" class="nav-pill outline">Suggestions</a>
       </nav>
@@ -50,7 +50,7 @@
     <section class="hero-banner">
       <div class="hero-top-row">
         <div style="flex: 2; min-width: 280px;">
-          <div class="pillar-badge">Foundation &middot; Build &middot; Lead</div>
+          <div class="pillar-badge">Cloud to Close &middot; Foundation &middot; Build &middot; Lead</div>
           <h1 class="hero-title">{{ curriculum.program_title }}</h1>
           <p class="hero-tagline">{{ curriculum.program_tagline }}</p>
           <p class="hero-subtitle">{{ curriculum.program_subtitle }}</p>
@@ -70,15 +70,15 @@
             </div>
             <div class="stat-chip">
               <div class="stat-chip-val">{{ total_courses.count }}</div>
-              <div class="stat-chip-lbl">Courses</div>
+              <div class="stat-chip-lbl">12 Core + 3 Electives</div>
             </div>
             <div class="stat-chip">
-              <div class="stat-chip-val">{{ curriculum.levels | length }}</div>
-              <div class="stat-chip-lbl">Levels (101–301)</div>
+              <div class="stat-chip-val">62.5h</div>
+              <div class="stat-chip-lbl">Core (+12h Electives)</div>
             </div>
             <div class="stat-chip">
               <div class="stat-chip-val">10</div>
-              <div class="stat-chip-lbl">Weeks Path</div>
+              <div class="stat-chip-lbl">Weeks · 101–301</div>
             </div>
           </div>
         </div>
@@ -110,15 +110,24 @@
 
     <!-- Foundation -> Build -> Lead Roadmap Overview -->
     <section class="section-card">
-      <h2 class="section-card-title">Your 10-Week Sales Learning Roadmap · Start at 101 and Progress Sequentially</h2>
+      <h2 class="section-card-title">Your 10-Week Roadmap &middot; Complete 101 &rarr; 201 &rarr; 301 in Order</h2>
       <div class="roadmap-pillars">
         {% for level in curriculum.levels %}
         <a href="#level-{{ level.code }}" class="pillar-card {% if level.code == '201' %}accent{% endif %}">
-          <span class="pillar-num">{{ level.code }} &middot; {{ level.weeks }}</span>
+          <span class="pillar-num">{{ level.code }} &middot; {{ level.weeks }} &middot; {{ level.total_hours }}h</span>
           <h4>{{ level.pillar }}</h4>
           <p>{{ level.description }}</p>
         </a>
         {% endfor %}
+      </div>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--onix-border);display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <span style="font-size:12px;font-weight:800;color:var(--onix-navy);text-transform:uppercase;letter-spacing:0.04em;margin-right:4px;">By the end of the path, you can:</span>
+        <span class="skill-pill">Sell consultatively</span>
+        <span class="skill-pill">Negotiate &amp; close</span>
+        <span class="skill-pill">Speak Google Cloud</span>
+        <span class="skill-pill">Explain data modernization</span>
+        <span class="skill-pill">Talk GenAI &amp; agentic AI</span>
+        <span class="skill-pill">Present to executives</span>
       </div>
     </section>
 
@@ -132,7 +141,7 @@
           <p>{{ level.description }}</p>
         </div>
         <div class="level-count-pill">
-          {{ level.courses | length }} Courses + MCQ Assessment + Udemy Role Play
+          {{ level.total_hours }} hrs &middot; {{ level.courses | length }} Courses + MCQ + Role Play
         </div>
       </div>
 
@@ -273,16 +282,16 @@
     </section>
     {% endfor %}
 
-    <!-- Optional Extra Catalog -->
+    <!-- Optional Electives -->
     {% if curriculum.extra_courses.enabled and curriculum.extra_courses.courses %}
     <section class="level-section" id="level-extra">
       <div class="level-header" style="background: linear-gradient(90deg, #223654 0%, #30496d 100%);">
         <div>
-          <div class="level-header-badge">Bonus Track &middot; Post-301</div>
+          <div class="level-header-badge">Electives &middot; Any Time</div>
           <h2>{{ curriculum.extra_courses.title }}</h2>
           <p>{{ curriculum.extra_courses.description }}</p>
         </div>
-        <div class="level-count-pill">{{ curriculum.extra_courses.courses | length }} Optional Courses</div>
+        <div class="level-count-pill">12 hrs &middot; {{ curriculum.extra_courses.courses | length }} Electives</div>
       </div>
 
       <div class="courses-stack">
@@ -298,6 +307,9 @@
                 {% endif %}
               </div>
               <h3 class="course-title">{{ course.title }}</h3>
+              {% if course.instructor %}
+              <div class="course-instructor">{{ course.instructor }}</div>
+              {% endif %}
             </div>
             <div class="course-actions">
               <button type="button" class="done-toggle" data-done-btn="{{ course.id }}" onclick="toggleCourseDone('{{ course.id }}')">
@@ -415,7 +427,7 @@
 
     <footer class="site-footer">
       <div class="footer-credit">Created by <span>Onix L&amp;D Team</span></div>
-      <div>{{ curriculum.program_title }} &middot; Foundation &middot; Build &middot; Lead</div>
+      <div>{{ curriculum.contact_note or "Questions or feedback? Contact Prasad Kulkarni or the Onix Learning & Development team." }}</div>
     </footer>
   </main>
 
