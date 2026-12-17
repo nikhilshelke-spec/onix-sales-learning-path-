@@ -80,7 +80,10 @@ def run_tests() -> None:
         # 6. Admin login
         login_res = client.post("/admin", data={"password": portal_app.ADMIN_PASSWORD}, follow_redirects=True)
         assert login_res.status_code == 200
-        assert "L&amp;D Admin Portal" in login_res.get_data(as_text=True)
+        admin_html = login_res.get_data(as_text=True)
+        assert "L&amp;D Admin Portal" in admin_html
+        assert "Employee-Only Share Link" not in admin_html
+        assert "Onix Corporate Theme" not in admin_html
 
         # 7. Admin updates links
         cur_data = portal_app.load_curriculum()

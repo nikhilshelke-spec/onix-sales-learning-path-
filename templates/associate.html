@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/onix.css') }}" />
 </head>
 <body>
+  {% if not is_embed %}
   <!-- Top Onix Corporate Header (Associate-Only Experience) -->
   <header class="topbar">
     <div class="topbar-inner">
@@ -38,13 +39,9 @@
       </nav>
     </div>
   </header>
+  {% endif %}
 
-  <main class="container">
-    {% if is_preview %}
-    <div style="background:#fff1f1;border:1px solid #f46262;color:#b91c1c;padding:10px 16px;border-radius:10px;margin-bottom:16px;font-size:13px;font-weight:700;">
-      Admin Preview Mode — This is the exact view Associates see when you share the portal link.
-    </div>
-    {% endif %}
+  <main class="container" {% if is_embed %}style="padding: 4px 0 24px; max-width: 100%;"{% endif %}>
 
     <!-- Hero Banner -->
     <section class="hero-banner">
@@ -425,10 +422,12 @@
       </div>
     </section>
 
+    {% if not is_embed %}
     <footer class="site-footer">
       <div class="footer-credit">Created by <span>Onix L&amp;D Team</span></div>
       <div>{{ curriculum.contact_note or "Questions or feedback? Contact Prasad Kulkarni or the Onix Learning & Development team." }}</div>
     </footer>
+    {% endif %}
   </main>
 
   <div class="toast" id="toastMsg"></div>

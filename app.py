@@ -145,8 +145,8 @@ def _normalize_url(raw: str) -> str:
 def associate_view():
     """Render the single-page Associate Learning Path experience."""
     curriculum = load_curriculum()
-    is_preview = request.args.get("preview") == "1" and bool(session.get("is_admin"))
-    return render_template("associate.html", curriculum=curriculum, is_preview=is_preview)
+    is_embed = request.args.get("embed") == "1" and bool(session.get("is_admin"))
+    return render_template("associate.html", curriculum=curriculum, is_embed=is_embed)
 
 
 @app.route("/healthz")

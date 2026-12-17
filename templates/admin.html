@@ -54,7 +54,7 @@
     <section class="hero-banner" style="padding:24px 28px;">
       <div class="hero-top-row" style="align-items:center;">
         <div>
-          <div class="pillar-badge">Onix L&amp;D Command Center &middot; #30496d &amp; #f46262</div>
+          <div class="pillar-badge">Onix L&amp;D Command Center</div>
           <h1 class="hero-title" style="font-size:26px;margin-bottom:4px;">{{ curriculum.program_title }}</h1>
           <p class="hero-subtitle" style="font-size:13.5px;">
             Paste Udemy course, MCQ assessment, and Role Play links below. Associates only see the clean Learning Path URL without any Admin controls.
@@ -104,26 +104,15 @@
       </div>
     </section>
 
-    <!-- TAB 2: Live Associate View Preview + Share Link -->
+    <!-- TAB 2: Live Associate View (Full-Page Seamless Scroll) -->
     <section id="tab-associate" class="tab-panel">
-      <div class="associate-bar" style="border-left:5px solid #f46262;">
-        <div>
-          <div style="font-size:14px;font-weight:800;color:var(--onix-navy);">Employee-Only Share Link (Safe to Share with Associates)</div>
-          <div style="font-size:12.5px;color:var(--onix-muted);">
-            Opening this URL shows <strong>only</strong> the Associate Learning Path — no Admin tab or link is exposed.
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <input type="text" id="shareUrlBox" class="input-sm" readonly style="min-width:290px;font-weight:600;color:var(--onix-navy);" />
-          <button type="button" class="btn btn-coral" onclick="copyShareLink()">Copy Link</button>
-          <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open Associate Page &nearr;</a>
-          <button type="button" class="btn btn-outline" onclick="refreshPreview()">Reload Preview</button>
-        </div>
-      </div>
-
-      <div class="preview-frame-wrap">
-        <iframe id="associatePreviewFrame" class="preview-frame" src="/?preview=1" title="Associate Learning Path Live Preview"></iframe>
-      </div>
+      <iframe
+        id="associatePreviewFrame"
+        src="/?embed=1"
+        scrolling="no"
+        title="Associate Learning Path"
+        style="width:100%;border:none;display:block;overflow:hidden;min-height:900px;"
+      ></iframe>
     </section>
 
     <!-- TAB 3: Feedback & Excel Report -->
@@ -216,7 +205,7 @@
 
     <footer class="site-footer">
       <div class="footer-credit">Created by <span>Onix L&amp;D Team</span></div>
-      <div>Admin Portal &middot; Onix Corporate Theme (#30496d &amp; #f46262)</div>
+      <div>{{ curriculum.contact_note or "Questions or feedback? Contact Prasad Kulkarni or the Onix Learning & Development team." }}</div>
     </footer>
   </main>
 
@@ -274,7 +263,31 @@
     let curriculumData = {{ curriculum | tojson }};
     let reportCache = { feedbacks: [], suggestions: [] };
 
-    document.getElementById("shareUrlBox").value = window.location.origin + "/";
+    function resizeAssociateFrame() {
+      const frame = document.getElementById("associatePreviewFrame");
+      if (!frame) return;
+      try {
+        const doc = frame.contentDocument || frame.contentWindow.document;
+        if (!doc || !doc.body) return;
+        const h = Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight);
+        if (h > 200) frame.style.height = (h + 24) + "px";
+      } catch (e) {}
+    }
+
+    (function initAssociateFrameAutoResize() {
+      const frame = document.getElementById("associatePreviewFrame");
+      if (!frame) return;
+      frame.addEventListener("load", () => {
+        resizeAssociateFrame();
+        try {
+          const doc = frame.contentDocument || frame.contentWindow.document;
+          if (window.ResizeObserver && doc.body) {
+            const ro = new ResizeObserver(resizeAssociateFrame);
+            ro.observe(doc.body);
+          }
+        } catch (e) {}
+      });
+    })();
 
     function showToast(msg) {
       const el = document.getElementById("toastMsg");
@@ -313,7 +326,7 @@
 
     function refreshPreview() {
       const frame = document.getElementById("associatePreviewFrame");
-      frame.src = "/?preview=1&t=" + Date.now();
+      frame.src = "/?embed=1&t=" + Date.now();
     }
 
     function renderCourseEditorCard(course, isExtra = false) {
