@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+data/portal.db
+data/*.db-journal
+*.xlsx
+.DS_Store

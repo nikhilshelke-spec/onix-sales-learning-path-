@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ curriculum.program_title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/onix.css') }}" />
+</head>
+<body>
+  <!-- Top Onix Corporate Header (Associate-Only Experience) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <div class="brand-wordmark">
+          <svg width="34" height="24" viewBox="0 0 38 26" fill="none" aria-hidden="true">
+            <path d="M11 24C5.477 24 1 19.523 1 14C1 8.85 4.892 4.61 9.9 4.06C11.41 1.62 14.11 0 17.2 0C21.65 0 25.32 3.35 25.84 7.67C26.52 7.46 27.25 7.35 28 7.35C32.418 7.35 36 10.932 36 15.35C36 19.768 32.418 23.35 28 23.35H11V24Z" fill="#f46262"/>
+            <circle cx="15.5" cy="14" r="5" fill="#ffffff"/>
+          </svg>
+          <span class="brand-name">onix</span>
+        </div>
+        <div class="brand-divider"></div>
+        <span class="brand-sub">Sales L&amp;D Learning Hub</span>
+      </div>
+
+      <nav class="nav-pills" aria-label="Learning Path Navigation">
+        {% for level in curriculum.levels %}
+        <a href="#level-{{ level.code }}" class="nav-pill {% if loop.first %}active{% endif %}">
+          {{ level.code }} · {{ level.pillar }}
+        </a>
+        {% endfor %}
+        {% if curriculum.extra_courses.enabled and curriculum.extra_courses.courses %}
+        <a href="#level-extra" class="nav-pill">Extra Catalog</a>
+        {% endif %}
+        <a href="#suggestions-section" class="nav-pill outline">Suggestions</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if is_preview %}
+    <div style="background:#fff1f1;border:1px solid #f46262;color:#b91c1c;padding:10px 16px;border-radius:10px;margin-bottom:16px;font-size:13px;font-weight:700;">
+      Admin Preview Mode — This is the exact view Associates see when you share the portal link.
+    </div>
+    {% endif %}
+
+    <!-- Hero Banner -->
+    <section class="hero-banner">
+      <div class="hero-top-row">
+        <div style="flex: 2; min-width: 280px;">
+          <div class="pillar-badge">Foundation &middot; Build &middot; Lead</div>
+          <h1 class="hero-title">{{ curriculum.program_title }}</h1>
+          <p class="hero-tagline">{{ curriculum.program_tagline }}</p>
+          <p class="hero-subtitle">{{ curriculum.program_subtitle }}</p>
+
+          {% set total_courses = namespace(count=0) %}
+          {% for lvl in curriculum.levels %}
+            {% set total_courses.count = total_courses.count + (lvl.courses | length) %}
+          {% endfor %}
+          {% if curriculum.extra_courses.enabled %}
+            {% set total_courses.count = total_courses.count + (curriculum.extra_courses.courses | length) %}
+          {% endif %}
+
+          <div class="hero-stats">
+            <div class="stat-chip">
+              <div class="stat-chip-val">8</div>
+              <div class="stat-chip-lbl">Skill Areas</div>
+            </div>
+            <div class="stat-chip">
+              <div class="stat-chip-val">{{ total_courses.count }}</div>
+              <div class="stat-chip-lbl">Courses</div>
+            </div>
+            <div class="stat-chip">
+              <div class="stat-chip-val">{{ curriculum.levels | length }}</div>
+              <div class="stat-chip-lbl">Levels (101–301)</div>
+            </div>
+            <div class="stat-chip">
+              <div class="stat-chip-val">10</div>
+              <div class="stat-chip-lbl">Weeks Path</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-progress-box">
+          <div class="progress-header">
+            <span>My Learning Progress</span>
+            <span id="progressPercentText">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressBarFill"></div>
+          </div>
+          <div class="progress-caption" id="progressCountText">0 of {{ total_courses.count }} courses marked complete</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Associate Quick Identity Bar -->
+    <section class="associate-bar" aria-label="Associate Details">
+      <div class="associate-bar-title">
+        <span>👤</span>
+        <span>Your Details (used automatically when you submit course feedback)</span>
+      </div>
+      <div class="associate-fields">
+        <input type="text" id="assocName" class="input-sm" placeholder="Your Full Name" autocomplete="name" />
+        <input type="email" id="assocEmail" class="input-sm" placeholder="your.name@onixnet.com" autocomplete="email" />
+      </div>
+    </section>
+
+    <!-- Foundation -> Build -> Lead Roadmap Overview -->
+    <section class="section-card">
+      <h2 class="section-card-title">Your 10-Week Sales Learning Roadmap · Start at 101 and Progress Sequentially</h2>
+      <div class="roadmap-pillars">
+        {% for level in curriculum.levels %}
+        <a href="#level-{{ level.code }}" class="pillar-card {% if level.code == '201' %}accent{% endif %}">
+          <span class="pillar-num">{{ level.code }} &middot; {{ level.weeks }}</span>
+          <h4>{{ level.pillar }}</h4>
+          <p>{{ level.description }}</p>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Levels 101, 201, 301 -->
+    {% for level in curriculum.levels %}
+    <section class="level-section" id="level-{{ level.code }}">
+      <div class="level-header">
+        <div>
+          <div class="level-header-badge">Level {{ level.code }} &middot; {{ level.pillar }} &middot; {{ level.weeks }}</div>
+          <h2>{{ level.title }}</h2>
+          <p>{{ level.description }}</p>
+        </div>
+        <div class="level-count-pill">
+          {{ level.courses | length }} Courses + MCQ Assessment + Udemy Role Play
+        </div>
+      </div>
+
+      <div class="courses-stack">
+        {% for course in level.courses %}
+        <article class="course-card" data-course-card="{{ course.id }}">
+          <div class="course-top">
+            <div style="flex: 1; min-width: 260px;">
+              <div class="course-meta-row">
+                <span class="skill-pill">{{ course.skill_area }}</span>
+                <span class="hours-pill">{{ course.hours }} hrs</span>
+                {% if course.rating %}
+                <span class="rating-pill">{{ course.rating }}</span>
+                {% endif %}
+              </div>
+              <h3 class="course-title">{{ loop.index }}. {{ course.title }}</h3>
+              {% if course.instructor %}
+              <div class="course-instructor">{{ course.instructor }}</div>
+              {% endif %}
+            </div>
+
+            <div class="course-actions">
+              <button type="button" class="done-toggle" data-done-btn="{{ course.id }}" onclick="toggleCourseDone('{{ course.id }}')">
+                <span class="done-icon">☐</span>
+                <span>Mark Done</span>
+              </button>
+              {% if course.url %}
+              <a href="{{ course.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                Open Course &rsaquo;
+              </a>
+              {% else %}
+              <span class="btn btn-disabled" title="Link will be activated by Onix L&D Team">
+                Course Link Pending
+              </span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="course-details-grid">
+            <div>
+              <div class="detail-label">What You'll Learn</div>
+              <p class="detail-text">{{ course.what_you_learn }}</p>
+            </div>
+            <div>
+              <div class="detail-label">Why It Matters at Onix</div>
+              <p class="detail-text">{{ course.why_onix }}</p>
+            </div>
+          </div>
+
+          <!-- Inline Course Feedback -->
+          <div class="feedback-box" id="fb-box-{{ course.id }}">
+            <div class="feedback-prompt-row">
+              <span class="feedback-label">
+                <span>💬</span>
+                <span>Share your feedback on this course — <strong>Is this relevant for you?</strong></span>
+              </span>
+              <div class="feedback-yn-group">
+                <button type="button" class="yn-btn" data-yn="Yes" onclick="selectRelevance('{{ course.id }}', 'Yes', this)">Yes</button>
+                <button type="button" class="yn-btn" data-yn="No" onclick="selectRelevance('{{ course.id }}', 'No', this)">No</button>
+              </div>
+            </div>
+
+            <div class="feedback-expand" id="fb-expand-{{ course.id }}">
+              <div id="fb-yes-fields-{{ course.id }}" style="display: none;">
+                <label style="display:block;font-size:13px;font-weight:700;color:var(--onix-navy);margin-bottom:6px;">
+                  How is this relevant for you?
+                </label>
+                <textarea id="fb-reason-{{ course.id }}" class="textarea-field" rows="2" placeholder="Share how this course helps in your sales role, customer calls, or deal conversations..."></textarea>
+
+                <div style="margin-top: 12px;">
+                  <span style="display:block;font-size:13px;font-weight:700;color:var(--onix-navy);">
+                    Rate this course (1 to 5 Stars)
+                  </span>
+                  <div class="star-row" id="stars-{{ course.id }}">
+                    {% for s in range(1, 6) %}
+                    <button type="button" class="star-btn" data-star="{{ s }}" onclick="setRating('{{ course.id }}', {{ s }})" aria-label="Rate {{ s }} stars">&#9733;</button>
+                    {% endfor %}
+                    <span id="star-label-{{ course.id }}" style="font-size:12.5px;font-weight:600;color:var(--onix-muted);margin-left:6px;">Select 1–5 stars</span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="fb-no-fields-{{ course.id }}" style="display: none;">
+                <label style="display:block;font-size:13px;font-weight:700;color:var(--onix-navy);margin-bottom:6px;">
+                  Optional: What would make this topic more relevant for your role?
+                </label>
+                <textarea id="fb-no-reason-{{ course.id }}" class="textarea-field" rows="2" placeholder="Optional comment..."></textarea>
+              </div>
+
+              <div class="feedback-footer-row">
+                <span class="status-msg" id="fb-status-{{ course.id }}"></span>
+                <button type="button" class="btn btn-coral" onclick="submitCourseFeedback('{{ course.id }}')">
+                  Submit Feedback
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <!-- Level Milestone Links: MCQ Assessment + Udemy Role Play -->
+      <div class="milestones-grid">
+        <div class="milestone-card mcq">
+          <div>
+            <span class="milestone-tag">{{ level.code }} Assessment &middot; MCQ</span>
+            <h3>{{ level.mcq_assessment.title }}</h3>
+            <p>{{ level.mcq_assessment.description }}</p>
+          </div>
+          <div>
+            {% if level.mcq_assessment.url %}
+            <a href="{{ level.mcq_assessment.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              Take {{ level.code }} MCQ Assessment &rsaquo;
+            </a>
+            {% else %}
+            <span class="btn btn-disabled">Assessment Link Coming Soon</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="milestone-card roleplay">
+          <div>
+            <span class="milestone-tag">{{ level.code }} Practice &middot; Udemy Role Play</span>
+            <h3>{{ level.role_play.title }}</h3>
+            <p>{{ level.role_play.description }}</p>
+          </div>
+          <div>
+            {% if level.role_play.url %}
+            <a href="{{ level.role_play.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-coral">
+              Launch {{ level.code }} Udemy Role Play &rsaquo;
+            </a>
+            {% else %}
+            <span class="btn btn-disabled">Udemy Role Play Link Coming Soon</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </section>
+    {% endfor %}
+
+    <!-- Optional Extra Catalog -->
+    {% if curriculum.extra_courses.enabled and curriculum.extra_courses.courses %}
+    <section class="level-section" id="level-extra">
+      <div class="level-header" style="background: linear-gradient(90deg, #223654 0%, #30496d 100%);">
+        <div>
+          <div class="level-header-badge">Bonus Track &middot; Post-301</div>
+          <h2>{{ curriculum.extra_courses.title }}</h2>
+          <p>{{ curriculum.extra_courses.description }}</p>
+        </div>
+        <div class="level-count-pill">{{ curriculum.extra_courses.courses | length }} Optional Courses</div>
+      </div>
+
+      <div class="courses-stack">
+        {% for course in curriculum.extra_courses.courses %}
+        <article class="course-card" data-course-card="{{ course.id }}">
+          <div class="course-top">
+            <div style="flex: 1; min-width: 260px;">
+              <div class="course-meta-row">
+                <span class="skill-pill">{{ course.skill_area }}</span>
+                <span class="hours-pill">{{ course.hours }} hrs</span>
+                {% if course.rating %}
+                <span class="rating-pill">{{ course.rating }}</span>
+                {% endif %}
+              </div>
+              <h3 class="course-title">{{ course.title }}</h3>
+            </div>
+            <div class="course-actions">
+              <button type="button" class="done-toggle" data-done-btn="{{ course.id }}" onclick="toggleCourseDone('{{ course.id }}')">
+                <span class="done-icon">☐</span>
+                <span>Mark Done</span>
+              </button>
+              {% if course.url %}
+              <a href="{{ course.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                Open Course &rsaquo;
+              </a>
+              {% else %}
+              <span class="btn btn-disabled">Course Link Pending</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="course-details-grid">
+            <div>
+              <div class="detail-label">What You'll Learn</div>
+              <p class="detail-text">{{ course.what_you_learn }}</p>
+            </div>
+            <div>
+              <div class="detail-label">Why It Matters at Onix</div>
+              <p class="detail-text">{{ course.why_onix }}</p>
+            </div>
+          </div>
+
+          <div class="feedback-box" id="fb-box-{{ course.id }}">
+            <div class="feedback-prompt-row">
+              <span class="feedback-label">
+                <span>💬</span>
+                <span>Share your feedback on this course — <strong>Is this relevant for you?</strong></span>
+              </span>
+              <div class="feedback-yn-group">
+                <button type="button" class="yn-btn" data-yn="Yes" onclick="selectRelevance('{{ course.id }}', 'Yes', this)">Yes</button>
+                <button type="button" class="yn-btn" data-yn="No" onclick="selectRelevance('{{ course.id }}', 'No', this)">No</button>
+              </div>
+            </div>
+
+            <div class="feedback-expand" id="fb-expand-{{ course.id }}">
+              <div id="fb-yes-fields-{{ course.id }}" style="display: none;">
+                <label style="display:block;font-size:13px;font-weight:700;color:var(--onix-navy);margin-bottom:6px;">
+                  How is this relevant for you?
+                </label>
+                <textarea id="fb-reason-{{ course.id }}" class="textarea-field" rows="2" placeholder="Share how this course helps in your sales role..."></textarea>
+                <div style="margin-top: 12px;">
+                  <span style="display:block;font-size:13px;font-weight:700;color:var(--onix-navy);">Rate this course (1 to 5 Stars)</span>
+                  <div class="star-row" id="stars-{{ course.id }}">
+                    {% for s in range(1, 6) %}
+                    <button type="button" class="star-btn" data-star="{{ s }}" onclick="setRating('{{ course.id }}', {{ s }})" aria-label="Rate {{ s }} stars">&#9733;</button>
+                    {% endfor %}
+                    <span id="star-label-{{ course.id }}" style="font-size:12.5px;font-weight:600;color:var(--onix-muted);margin-left:6px;">Select 1–5 stars</span>
+                  </div>
+                </div>
+              </div>
+              <div id="fb-no-fields-{{ course.id }}" style="display: none;">
+                <label style="display:block;font-size:13px;font-weight:700;color:var(--onix-navy);margin-bottom:6px;">
+                  Optional: What would make this topic more relevant?
+                </label>
+                <textarea id="fb-no-reason-{{ course.id }}" class="textarea-field" rows="2" placeholder="Optional comment..."></textarea>
+              </div>
+              <div class="feedback-footer-row">
+                <span class="status-msg" id="fb-status-{{ course.id }}"></span>
+                <button type="button" class="btn btn-coral" onclick="submitCourseFeedback('{{ course.id }}')">
+                  Submit Feedback
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- End-of-Page Suggestion / Improvement Box -->
+    <section class="suggestion-box" id="suggestions-section">
+      <div class="suggestion-trigger" onclick="toggleSuggestionForm()" role="button" tabindex="0">
+        <div>
+          <h3>💡 Have Suggestions or Inputs for Improvement?</h3>
+          <p>Click here to share ideas, missing topics, or suggestions to make this Onix Sales Learning Path even better.</p>
+        </div>
+        <button type="button" class="btn btn-outline" id="suggestionToggleBtn">Click to Add Input +</button>
+      </div>
+
+      <div class="suggestion-form" id="suggestionForm">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div>
+            <label style="display:block;font-size:12.5px;font-weight:700;color:var(--onix-navy);margin-bottom:4px;">Area / Section</label>
+            <select id="sugArea" class="select-field">
+              <option value="General Program">General Program</option>
+              <option value="101 Foundation">101 Foundation</option>
+              <option value="201 Build">201 Build</option>
+              <option value="301 Lead">301 Lead</option>
+              <option value="MCQ Assessments & Role Plays">MCQ Assessments &amp; Udemy Role Plays</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:12.5px;font-weight:700;color:var(--onix-navy);margin-bottom:4px;">Your Name (Optional)</label>
+            <input type="text" id="sugNameMirror" class="input-field" placeholder="Auto-synced with top profile" />
+          </div>
+        </div>
+
+        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--onix-navy);margin-bottom:4px;">
+          Your Suggestion / Improvement Input
+        </label>
+        <textarea id="sugText" class="textarea-field" rows="3" placeholder="Tell us what courses, role-play scenarios, or resources you'd like to see added or improved..."></textarea>
+
+        <div class="feedback-footer-row">
+          <span class="status-msg" id="sugStatus"></span>
+          <button type="button" class="btn btn-coral" onclick="submitSuggestion()">Submit Suggestion</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-credit">Created by <span>Onix L&amp;D Team</span></div>
+      <div>{{ curriculum.program_title }} &middot; Foundation &middot; Build &middot; Lead</div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toastMsg"></div>
+
+  <script>
+    const feedbackState = {};
+
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    // Associate identity persistence in localStorage
+    const nameInput = document.getElementById("assocName");
+    const emailInput = document.getElementById("assocEmail");
+    const sugNameMirror = document.getElementById("sugNameMirror");
+
+    nameInput.value = localStorage.getItem("onix_assoc_name") || "";
+    emailInput.value = localStorage.getItem("onix_assoc_email") || "";
+    sugNameMirror.value = nameInput.value;
+
+    nameInput.addEventListener("input", () => {
+      localStorage.setItem("onix_assoc_name", nameInput.value.trim());
+      sugNameMirror.value = nameInput.value;
+    });
+    emailInput.addEventListener("input", () => {
+      localStorage.setItem("onix_assoc_email", emailInput.value.trim());
+    });
+    sugNameMirror.addEventListener("input", () => {
+      nameInput.value = sugNameMirror.value;
+      localStorage.setItem("onix_assoc_name", sugNameMirror.value.trim());
+    });
+
+    // Course completion tracker (localStorage)
+    function getDoneSet() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem("onix_done_courses") || "[]"));
+      } catch {
+        return new Set();
+      }
+    }
+
+    function renderProgress() {
+      const doneSet = getDoneSet();
+      const cards = document.querySelectorAll("[data-course-card]");
+      let completedCount = 0;
+      cards.forEach((card) => {
+        const cid = card.getAttribute("data-course-card");
+        const btn = card.querySelector(`[data-done-btn="${cid}"]`);
+        const icon = btn.querySelector(".done-icon");
+        const label = btn.querySelector("span:last-child");
+        if (doneSet.has(cid)) {
+          completedCount++;
+          card.classList.add("completed");
+          btn.classList.add("checked");
+          icon.textContent = "☑";
+          label.textContent = "Completed";
+        } else {
+          card.classList.remove("completed");
+          btn.classList.remove("checked");
+          icon.textContent = "☐";
+          label.textContent = "Mark Done";
+        }
+      });
+
+      const total = cards.length || 1;
+      const pct = Math.round((completedCount / total) * 100);
+      document.getElementById("progressPercentText").textContent = pct + "%";
+      document.getElementById("progressBarFill").style.width = pct + "%";
+      document.getElementById("progressCountText").textContent = `${completedCount} of ${cards.length} courses marked complete`;
+    }
+
+    function toggleCourseDone(courseId) {
+      const doneSet = getDoneSet();
+      if (doneSet.has(courseId)) {
+        doneSet.delete(courseId);
+      } else {
+        doneSet.add(courseId);
+      }
+      localStorage.setItem("onix_done_courses", JSON.stringify([...doneSet]));
+      renderProgress();
+    }
+
+    // Inline course feedback
+    function selectRelevance(courseId, value, btnEl) {
+      feedbackState[courseId] = feedbackState[courseId] || { rating: 0 };
+      feedbackState[courseId].relevant = value;
+
+      const box = document.getElementById(`fb-box-${courseId}`);
+      box.querySelectorAll(".yn-btn").forEach((b) => {
+        b.classList.remove("selected-yes", "selected-no");
+      });
+      btnEl.classList.add(value === "Yes" ? "selected-yes" : "selected-no");
+
+      document.getElementById(`fb-expand-${courseId}`).classList.add("open");
+      document.getElementById(`fb-yes-fields-${courseId}`).style.display = value === "Yes" ? "block" : "none";
+      document.getElementById(`fb-no-fields-${courseId}`).style.display = value === "No" ? "block" : "none";
+      document.getElementById(`fb-status-${courseId}`).textContent = "";
+    }
+
+    function setRating(courseId, stars) {
+      feedbackState[courseId] = feedbackState[courseId] || {};
+      feedbackState[courseId].rating = stars;
+      const container = document.getElementById(`stars-${courseId}`);
+      container.querySelectorAll(".star-btn").forEach((btn) => {
+        const val = Number(btn.getAttribute("data-star"));
+        btn.classList.toggle("active", val <= stars);
+      });
+      const labels = ["", "1 / 5 · Needs Improvement", "2 / 5 · Fair", "3 / 5 · Good", "4 / 5 · Very Relevant", "5 / 5 · Highly Relevant"];
+      document.getElementById(`star-label-${courseId}`).textContent = labels[stars] || "";
+    }
+
+    async function submitCourseFeedback(courseId) {
+      const state = feedbackState[courseId] || {};
+      const statusEl = document.getElementById(`fb-status-${courseId}`);
+      statusEl.className = "status-msg";
+
+      if (!state.relevant) {
+        statusEl.classList.add("err");
+        statusEl.textContent = "Please select Yes or No first.";
+        return;
+      }
+
+      let reason = "";
+      let rating = null;
+      if (state.relevant === "Yes") {
+        reason = document.getElementById(`fb-reason-${courseId}`).value.trim();
+        rating = state.rating || 0;
+        if (!reason) {
+          statusEl.classList.add("err");
+          statusEl.textContent = "Please mention how this course is relevant for you.";
+          return;
+        }
+        if (rating < 1 || rating > 5) {
+          statusEl.classList.add("err");
+          statusEl.textContent = "Please select a 1 to 5 star rating.";
+          return;
+        }
+      } else {
+        reason = document.getElementById(`fb-no-reason-${courseId}`).value.trim();
+      }
+
+      try {
+        const res = await fetch("/api/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            course_id: courseId,
+            is_relevant: state.relevant,
+            relevance_reason: reason,
+            rating: rating,
+            associate_name: nameInput.value.trim(),
+            associate_email: emailInput.value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          statusEl.classList.add("err");
+          statusEl.textContent = data.error || "Could not submit feedback.";
+          return;
+        }
+        statusEl.classList.add("ok");
+        statusEl.textContent = "✓ Feedback saved! Thank you.";
+        showToast("Course feedback recorded!");
+      } catch {
+        statusEl.classList.add("err");
+        statusEl.textContent = "Network error. Please try again.";
+      }
+    }
+
+    // End-of-page suggestion box
+    function toggleSuggestionForm() {
+      const form = document.getElementById("suggestionForm");
+      const btn = document.getElementById("suggestionToggleBtn");
+      const isOpen = form.classList.toggle("open");
+      btn.textContent = isOpen ? "Collapse -" : "Click to Add Input +";
+      if (isOpen) {
+        document.getElementById("sugText").focus();
+      }
+    }
+
+    async function submitSuggestion() {
+      const textEl = document.getElementById("sugText");
+      const statusEl = document.getElementById("sugStatus");
+      const areaEl = document.getElementById("sugArea");
+      statusEl.className = "status-msg";
+
+      const suggestion = textEl.value.trim();
+      if (suggestion.length < 3) {
+        statusEl.classList.add("err");
+        statusEl.textContent = "Please write your suggestion or improvement input.";
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/suggestions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            area: areaEl.value,
+            suggestion: suggestion,
+            associate_name: nameInput.value.trim(),
+            associate_email: emailInput.value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          statusEl.classList.add("err");
+          statusEl.textContent = data.error || "Could not save suggestion.";
+          return;
+        }
+        textEl.value = "";
+        statusEl.classList.add("ok");
+        statusEl.textContent = "✓ Thank you! Your input was sent to the Onix L&D Team.";
+        showToast("Suggestion submitted to Onix L&D!");
+      } catch {
+        statusEl.classList.add("err");
+        statusEl.textContent = "Network error. Please try again.";
+      }
+    }
+
+    renderProgress();
+  </script>
+</body>
+</html>

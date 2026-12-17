@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login · Onix Sales Learning Path</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/onix.css') }}" />
+</head>
+<body style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#30496d 0%,#1a2a42 100%);">
+  <div style="width:100%;max-width:420px;background:#ffffff;border-radius:16px;padding:32px;box-shadow:0 20px 45px rgba(0,0,0,0.25);border-top:5px solid #f46262;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
+      <svg width="36" height="26" viewBox="0 0 38 26" fill="none" aria-hidden="true">
+        <path d="M11 24C5.477 24 1 19.523 1 14C1 8.85 4.892 4.61 9.9 4.06C11.41 1.62 14.11 0 17.2 0C21.65 0 25.32 3.35 25.84 7.67C26.52 7.46 27.25 7.35 28 7.35C32.418 7.35 36 10.932 36 15.35C36 19.768 32.418 23.35 28 23.35H11V24Z" fill="#f46262"/>
+        <circle cx="15.5" cy="14" r="5" fill="#ffffff"/>
+      </svg>
+      <div>
+        <div style="font-size:20px;font-weight:800;color:#30496d;line-height:1.1;">onix L&amp;D Admin</div>
+        <div style="font-size:12px;color:#64748b;font-weight:600;">Sales New Joiner Training Program</div>
+      </div>
+    </div>
+
+    <h1 style="margin:0 0 6px;font-size:20px;color:#30496d;">Admin Sign In</h1>
+    <p style="margin:0 0 18px;font-size:13.5px;color:#64748b;">
+      Enter the L&amp;D Admin Passcode to manage course links, preview the Associate View, and export feedback reports.
+    </p>
+
+    {% if error %}
+    <div style="background:#fff1f1;border:1px solid #f46262;color:#b91c1c;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:14px;">
+      {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/admin">
+      <label for="password" style="display:block;font-size:12.5px;font-weight:700;color:#30496d;margin-bottom:6px;">Admin Passcode</label>
+      <input type="password" id="password" name="password" class="input-field" placeholder="Enter admin passcode" required autofocus style="margin-bottom:16px;" />
+      <button type="submit" class="btn btn-coral" style="width:100%;padding:11px;">Access Admin Workspace</button>
+    </form>
+
+    <div style="margin-top:18px;text-align:center;font-size:12px;color:#64748b;">
+      Created by <strong style="color:#30496d;">Onix L&amp;D Team</strong>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Workspace · {{ curriculum.program_title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/onix.css') }}" />
+</head>
+<body>
+  <!-- Admin Header Matching Onix DRP Portal -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <div class="brand-wordmark">
+          <svg width="34" height="24" viewBox="0 0 38 26" fill="none" aria-hidden="true">
+            <path d="M11 24C5.477 24 1 19.523 1 14C1 8.85 4.892 4.61 9.9 4.06C11.41 1.62 14.11 0 17.2 0C21.65 0 25.32 3.35 25.84 7.67C26.52 7.46 27.25 7.35 28 7.35C32.418 7.35 36 10.932 36 15.35C36 19.768 32.418 23.35 28 23.35H11V24Z" fill="#f46262"/>
+            <circle cx="15.5" cy="14" r="5" fill="#ffffff"/>
+          </svg>
+          <span class="brand-name">onix</span>
+        </div>
+        <div class="brand-divider"></div>
+        <span class="brand-sub" style="color:#f46262;font-weight:700;">L&amp;D Admin Portal</span>
+      </div>
+
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="nav-pill active" data-tab="editor" onclick="switchTab('editor', this)">
+          Link &amp; Course Manager
+        </button>
+        <button type="button" class="nav-pill" data-tab="associate" onclick="switchTab('associate', this)">
+          Associate View
+        </button>
+        <button type="button" class="nav-pill" data-tab="reports" onclick="switchTab('reports', this)">
+          Feedback &amp; Excel Report
+        </button>
+      </div>
+
+      <div class="nav-pills">
+        <button type="button" class="nav-pill outline" onclick="copyShareLink()">
+          🔗 Share Associate Link
+        </button>
+        <a href="/api/admin/export-excel" class="nav-pill coral">
+          ⬇ Export Excel
+        </a>
+        <a href="/admin/logout" class="nav-pill outline">Logout</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Admin Control Banner -->
+    <section class="hero-banner" style="padding:24px 28px;">
+      <div class="hero-top-row" style="align-items:center;">
+        <div>
+          <div class="pillar-badge">Onix L&amp;D Command Center &middot; #30496d &amp; #f46262</div>
+          <h1 class="hero-title" style="font-size:26px;margin-bottom:4px;">{{ curriculum.program_title }}</h1>
+          <p class="hero-subtitle" style="font-size:13.5px;">
+            Paste Udemy course, MCQ assessment, and Role Play links below. Associates only see the clean Learning Path URL without any Admin controls.
+          </p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-coral" onclick="saveCurriculum()">Save All Links</button>
+          {% if git_available %}
+          <button type="button" class="btn btn-outline" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="syncToRender()">
+            Push Updates to GitHub &amp; Render
+          </button>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: Link & Course Manager -->
+    <section id="tab-editor" class="tab-panel active">
+      <div class="section-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <h2 class="section-card-title" style="margin:0;">Program Header Settings</h2>
+          <button type="button" class="btn btn-outline" onclick="openAddCourseModal()">+ Add New Course</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div>
+            <label style="display:block;font-size:12px;font-weight:700;color:var(--onix-navy);margin-bottom:4px;">Program Title</label>
+            <input type="text" id="progTitle" class="input-field" value="{{ curriculum.program_title }}" />
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:700;color:var(--onix-navy);margin-bottom:4px;">Foundation · Build · Lead Tagline</label>
+            <input type="text" id="progTagline" class="input-field" value="{{ curriculum.program_tagline }}" />
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <label style="display:block;font-size:12px;font-weight:700;color:var(--onix-navy);margin-bottom:4px;">Program Subtitle</label>
+          <input type="text" id="progSubtitle" class="input-field" value="{{ curriculum.program_subtitle }}" />
+        </div>
+      </div>
+
+      <div id="editorLevelsContainer"></div>
+
+      <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:18px;">
+        <button type="button" class="btn btn-primary" onclick="switchTab('associate', document.querySelector('[data-tab=associate]'))">
+          Preview Associate View
+        </button>
+        <button type="button" class="btn btn-coral" onclick="saveCurriculum()">Save All Links &amp; Refresh View</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: Live Associate View Preview + Share Link -->
+    <section id="tab-associate" class="tab-panel">
+      <div class="associate-bar" style="border-left:5px solid #f46262;">
+        <div>
+          <div style="font-size:14px;font-weight:800;color:var(--onix-navy);">Employee-Only Share Link (Safe to Share with Associates)</div>
+          <div style="font-size:12.5px;color:var(--onix-muted);">
+            Opening this URL shows <strong>only</strong> the Associate Learning Path — no Admin tab or link is exposed.
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="shareUrlBox" class="input-sm" readonly style="min-width:290px;font-weight:600;color:var(--onix-navy);" />
+          <button type="button" class="btn btn-coral" onclick="copyShareLink()">Copy Link</button>
+          <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open Associate Page &nearr;</a>
+          <button type="button" class="btn btn-outline" onclick="refreshPreview()">Reload Preview</button>
+        </div>
+      </div>
+
+      <div class="preview-frame-wrap">
+        <iframe id="associatePreviewFrame" class="preview-frame" src="/?preview=1" title="Associate Learning Path Live Preview"></iframe>
+      </div>
+    </section>
+
+    <!-- TAB 3: Feedback & Excel Report -->
+    <section id="tab-reports" class="tab-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+        <div>
+          <h2 style="margin:0;color:var(--onix-navy);font-size:21px;">Associate Feedback &amp; Suggestions Report</h2>
+          <p style="margin:2px 0 0;font-size:13px;color:var(--onix-muted);">Live responses from employees across 101, 201, 301 courses and improvement suggestions.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="loadReports()">Refresh Data</button>
+          <a href="/api/admin/export-excel" class="btn btn-coral">⬇ Download Excel Report (.xlsx)</a>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiTotalFb">0</div>
+          <div class="kpi-lbl">Total Course Feedbacks</div>
+        </div>
+        <div class="kpi-card coral">
+          <div class="kpi-val" id="kpiRelevancePct">0%</div>
+          <div class="kpi-lbl">Relevant (Yes) Rate</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiAvgRating">-</div>
+          <div class="kpi-lbl">Average Star Rating (1–5)</div>
+        </div>
+        <div class="kpi-card coral">
+          <div class="kpi-val" id="kpiSuggestions">0</div>
+          <div class="kpi-lbl">Improvement Suggestions</div>
+        </div>
+      </div>
+
+      <div class="section-card" style="padding:16px 20px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <h3 style="margin:0;font-size:16px;color:var(--onix-navy);">Course-by-Course Feedback Responses</h3>
+          <div style="display:flex;gap:8px;">
+            <select id="filterLevel" class="input-sm" style="min-width:130px;" onchange="renderReportTables()">
+              <option value="ALL">All Levels</option>
+              <option value="101">101 Foundation</option>
+              <option value="201">201 Build</option>
+              <option value="301">301 Lead</option>
+              <option value="Extra">Extra Catalog</option>
+            </select>
+            <select id="filterRelevant" class="input-sm" style="min-width:130px;" onchange="renderReportTables()">
+              <option value="ALL">All (Yes &amp; No)</option>
+              <option value="Yes">Relevant: Yes</option>
+              <option value="No">Relevant: No</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Time (IST)</th>
+                <th>Associate</th>
+                <th>Level</th>
+                <th>Course</th>
+                <th>Relevant?</th>
+                <th>Rating</th>
+                <th>How Relevant / Comments</th>
+              </tr>
+            </thead>
+            <tbody id="fbTableBody">
+              <tr><td colspan="7" style="text-align:center;color:var(--onix-muted);">Loading feedback...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin:18px 0 10px;font-size:16px;color:var(--onix-navy);">End-of-Page Improvement Suggestions</h3>
+        <div class="admin-table-wrap" style="margin-bottom:0;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Time (IST)</th>
+                <th>Associate</th>
+                <th>Area / Section</th>
+                <th>Suggestion / Input</th>
+              </tr>
+            </thead>
+            <tbody id="sugTableBody">
+              <tr><td colspan="4" style="text-align:center;color:var(--onix-muted);">Loading suggestions...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-credit">Created by <span>Onix L&amp;D Team</span></div>
+      <div>Admin Portal &middot; Onix Corporate Theme (#30496d &amp; #f46262)</div>
+    </footer>
+  </main>
+
+  <!-- Add Course Modal -->
+  <div id="addCourseModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:500;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:#ffffff;border-radius:14px;padding:24px;max-width:520px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.25);border-top:4px solid #f46262;">
+      <h3 style="margin:0 0 14px;color:var(--onix-navy);">Add New Course Card</h3>
+      <div style="display:grid;gap:10px;">
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--onix-navy);">Level</label>
+          <select id="newCourseLevel" class="select-field">
+            <option value="101">101 Foundation</option>
+            <option value="201">201 Build</option>
+            <option value="301">301 Lead</option>
+            <option value="Extra">Extra Recommended Catalog</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--onix-navy);">Course Title *</label>
+          <input type="text" id="newCourseTitle" class="input-field" placeholder="e.g., Enterprise Cloud Discovery" />
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
+          <div>
+            <label style="font-size:12px;font-weight:700;color:var(--onix-navy);">Skill Area</label>
+            <input type="text" id="newCourseSkill" class="input-field" value="Consultative selling" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:var(--onix-navy);">Hours</label>
+            <input type="number" step="0.5" id="newCourseHours" class="input-field" value="2.5" />
+          </div>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--onix-navy);">Udemy Course URL</label>
+          <input type="url" id="newCourseUrl" class="input-field" placeholder="https://onix.udemy.com/course/..." />
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--onix-navy);">What You'll Learn</label>
+          <textarea id="newCourseLearn" class="textarea-field" rows="2"></textarea>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--onix-navy);">Why It Matters at Onix</label>
+          <textarea id="newCourseWhy" class="textarea-field" rows="2"></textarea>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+        <button type="button" class="btn btn-outline" onclick="closeAddCourseModal()">Cancel</button>
+        <button type="button" class="btn btn-coral" onclick="submitNewCourse()">Add Course</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg"></div>
+
+  <script>
+    let curriculumData = {{ curriculum | tojson }};
+    let reportCache = { feedbacks: [], suggestions: [] };
+
+    document.getElementById("shareUrlBox").value = window.location.origin + "/";
+
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text == null ? "" : String(text);
+      return div.innerHTML;
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".admin-tabs .nav-pill").forEach((b) => b.classList.remove("active"));
+      document.getElementById("tab-" + tabName).classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
+      if (tabName === "reports") {
+        loadReports();
+      }
+      if (tabName === "associate") {
+        refreshPreview();
+      }
+    }
+
+    function copyShareLink() {
+      const shareUrl = window.location.origin + "/";
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        showToast("Copied Associate Share Link: " + shareUrl);
+      }).catch(() => {
+        prompt("Copy this Associate-only URL:", shareUrl);
+      });
+    }
+
+    function refreshPreview() {
+      const frame = document.getElementById("associatePreviewFrame");
+      frame.src = "/?preview=1&t=" + Date.now();
+    }
+
+    function renderCourseEditorCard(course, isExtra = false) {
+      return `
+        <div class="course-card" data-edit-course="${escapeHtml(course.id)}" style="margin-bottom:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <span class="skill-pill">${escapeHtml(course.skill_area)} &middot; ${escapeHtml(course.hours)} hrs</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              ${course.url ? `<a href="${escapeHtml(course.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding:5px 10px;font-size:12px;">Test Link &nearr;</a>` : ""}
+              <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:12px;color:#b91c1c;border-color:#fecaca;" onclick="deleteCourse('${escapeHtml(course.id)}')">Remove</button>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:10px;">
+            <div>
+              <label style="font-size:11.5px;font-weight:700;color:var(--onix-navy);">Course Title</label>
+              <input type="text" class="input-field" data-field="title" value="${escapeHtml(course.title)}" />
+            </div>
+            <div>
+              <label style="font-size:11.5px;font-weight:700;color:var(--onix-navy);">Hours</label>
+              <input type="number" step="0.5" class="input-field" data-field="hours" value="${escapeHtml(course.hours)}" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <label style="font-size:11.5px;font-weight:700;color:var(--onix-coral-hover);">Udemy / Course URL (Paste Link Here)</label>
+            <input type="url" class="input-field" data-field="url" value="${escapeHtml(course.url || "")}" placeholder="https://onix.udemy.com/course/..." style="border-color:rgba(244,98,98,0.45);background:#fffafa;" />
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <label style="font-size:11.5px;font-weight:700;color:var(--onix-navy);">What You'll Learn</label>
+              <textarea class="textarea-field" rows="2" data-field="what_you_learn">${escapeHtml(course.what_you_learn || "")}</textarea>
+            </div>
+            <div>
+              <label style="font-size:11.5px;font-weight:700;color:var(--onix-navy);">Why It Matters at Onix</label>
+              <textarea class="textarea-field" rows="2" data-field="why_onix">${escapeHtml(course.why_onix || "")}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEditor() {
+      const container = document.getElementById("editorLevelsContainer");
+      let html = "";
+
+      for (const level of curriculumData.levels) {
+        html += `
+          <div class="section-card" data-edit-level="${escapeHtml(level.id)}">
+            <div class="level-header" style="margin-bottom:16px;">
+              <div>
+                <div class="level-header-badge">Level ${escapeHtml(level.code)} &middot; ${escapeHtml(level.pillar)} &middot; ${escapeHtml(level.weeks)}</div>
+                <h2 style="margin:0;font-size:18px;">${escapeHtml(level.title)}</h2>
+              </div>
+              <button type="button" class="btn btn-coral" onclick="saveCurriculum()">Save Links</button>
+            </div>
+
+            ${level.courses.map((c) => renderCourseEditorCard(c)).join("")}
+
+            <div class="milestones-grid">
+              <div class="milestone-card mcq">
+                <div>
+                  <span class="milestone-tag">${escapeHtml(level.code)} MCQ Assessment Link</span>
+                  <label style="display:block;font-size:12px;font-weight:700;color:var(--onix-navy);margin-bottom:4px;">Assessment Title</label>
+                  <input type="text" class="input-field" data-milestone="mcq-title" value="${escapeHtml(level.mcq_assessment.title)}" style="margin-bottom:8px;" />
+                  <label style="display:block;font-size:12px;font-weight:700;color:var(--onix-navy);margin-bottom:4px;">MCQ Assessment URL</label>
+                  <input type="url" class="input-field" data-milestone="mcq-url" value="${escapeHtml(level.mcq_assessment.url || "")}" placeholder="https://forms.gle/... or Assessment Link" />
+                </div>
+              </div>
+
+              <div class="milestone-card roleplay">
+                <div>
+                  <span class="milestone-tag">${escapeHtml(level.code)} Udemy Role Play Link</span>
+                  <label style="display:block;font-size:12px;font-weight:700;color:var(--onix-navy);margin-bottom:4px;">Role Play Title</label>
+                  <input type="text" class="input-field" data-milestone="rp-title" value="${escapeHtml(level.role_play.title)}" style="margin-bottom:8px;" />
+                  <label style="display:block;font-size:12px;font-weight:700;color:var(--onix-coral-hover);margin-bottom:4px;">Udemy Role Play URL</label>
+                  <input type="url" class="input-field" data-milestone="rp-url" value="${escapeHtml(level.role_play.url || "")}" placeholder="https://onix.udemy.com/role-play/..." />
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const ex = curriculumData.extra_courses;
+      html += `
+        <div class="section-card" id="editExtraSection">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+            <div>
+              <h2 class="section-card-title" style="margin:0;">${escapeHtml(ex.title)}</h2>
+              <p style="margin:2px 0 0;font-size:13px;color:var(--onix-muted);">Optional post-301 courses shown at the bottom of the Associate page.</p>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--onix-navy);cursor:pointer;">
+              <input type="checkbox" id="extraEnabledToggle" ${ex.enabled ? "checked" : ""} />
+              Show Extra Catalog to Associates
+            </label>
+          </div>
+          ${ex.courses.map((c) => renderCourseEditorCard(c, true)).join("")}
+        </div>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    function collectCurriculumFromDOM() {
+      const updated = JSON.parse(JSON.stringify(curriculumData));
+      updated.program_title = document.getElementById("progTitle").value.trim();
+      updated.program_tagline = document.getElementById("progTagline").value.trim();
+      updated.program_subtitle = document.getElementById("progSubtitle").value.trim();
+
+      for (const level of updated.levels) {
+        const lvlEl = document.querySelector(`[data-edit-level="${level.id}"]`);
+        if (!lvlEl) continue;
+        for (const course of level.courses) {
+          const cardEl = lvlEl.querySelector(`[data-edit-course="${course.id}"]`);
+          if (!cardEl) continue;
+          course.title = cardEl.querySelector('[data-field="title"]').value.trim();
+          course.hours = parseFloat(cardEl.querySelector('[data-field="hours"]').value) || course.hours;
+          course.url = cardEl.querySelector('[data-field="url"]').value.trim();
+          course.what_you_learn = cardEl.querySelector('[data-field="what_you_learn"]').value.trim();
+          course.why_onix = cardEl.querySelector('[data-field="why_onix"]').value.trim();
+        }
+        level.mcq_assessment.title = lvlEl.querySelector('[data-milestone="mcq-title"]').value.trim();
+        level.mcq_assessment.url = lvlEl.querySelector('[data-milestone="mcq-url"]').value.trim();
+        level.role_play.title = lvlEl.querySelector('[data-milestone="rp-title"]').value.trim();
+        level.role_play.url = lvlEl.querySelector('[data-milestone="rp-url"]').value.trim();
+      }
+
+      const extraEl = document.getElementById("editExtraSection");
+      if (extraEl) {
+        updated.extra_courses.enabled = document.getElementById("extraEnabledToggle").checked;
+        for (const course of updated.extra_courses.courses) {
+          const cardEl = extraEl.querySelector(`[data-edit-course="${course.id}"]`);
+          if (!cardEl) continue;
+          course.title = cardEl.querySelector('[data-field="title"]').value.trim();
+          course.hours = parseFloat(cardEl.querySelector('[data-field="hours"]').value) || course.hours;
+          course.url = cardEl.querySelector('[data-field="url"]').value.trim();
+          course.what_you_learn = cardEl.querySelector('[data-field="what_you_learn"]').value.trim();
+          course.why_onix = cardEl.querySelector('[data-field="why_onix"]').value.trim();
+        }
+      }
+      return updated;
+    }
+
+    async function saveCurriculum() {
+      const payload = collectCurriculumFromDOM();
+      try {
+        const res = await fetch("/api/admin/curriculum", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast("Error: " + (data.error || "Could not save."));
+          return;
+        }
+        curriculumData = data.curriculum;
+        renderEditor();
+        refreshPreview();
+        showToast("All links saved! Associate View is updated.");
+      } catch {
+        showToast("Network error while saving.");
+      }
+    }
+
+    async function syncToRender() {
+      await saveCurriculum();
+      showToast("Pushing updated links to GitHub & Render...");
+      try {
+        const res = await fetch("/api/admin/sync-render", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast("Sync note: " + (data.error || "Failed"));
+          return;
+        }
+        showToast(data.message);
+      } catch {
+        showToast("Network error during GitHub sync.");
+      }
+    }
+
+    function openAddCourseModal() {
+      document.getElementById("addCourseModal").style.display = "flex";
+    }
+    function closeAddCourseModal() {
+      document.getElementById("addCourseModal").style.display = "none";
+    }
+
+    async function submitNewCourse() {
+      const title = document.getElementById("newCourseTitle").value.trim();
+      if (!title) {
+        alert("Please enter a course title.");
+        return;
+      }
+      const res = await fetch("/api/admin/add-course", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          level_id: document.getElementById("newCourseLevel").value,
+          title,
+          skill_area: document.getElementById("newCourseSkill").value.trim(),
+          hours: document.getElementById("newCourseHours").value,
+          url: document.getElementById("newCourseUrl").value.trim(),
+          what_you_learn: document.getElementById("newCourseLearn").value.trim(),
+          why_onix: document.getElementById("newCourseWhy").value.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        curriculumData = data.curriculum;
+        renderEditor();
+        refreshPreview();
+        closeAddCourseModal();
+        document.getElementById("newCourseTitle").value = "";
+        document.getElementById("newCourseUrl").value = "";
+        showToast("New course added!");
+      } else {
+        showToast(data.error || "Could not add course.");
+      }
+    }
+
+    async function deleteCourse(courseId) {
+      if (!confirm("Remove this course card from the learning path?")) return;
+      const res = await fetch("/api/admin/delete-course", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ course_id: courseId }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        curriculumData = data.curriculum;
+        renderEditor();
+        refreshPreview();
+        showToast("Course removed.");
+      }
+    }
+
+    async function loadReports() {
+      try {
+        const res = await fetch("/api/admin/reports");
+        const data = await res.json();
+        if (!res.ok || !data.ok) return;
+        reportCache = data;
+        document.getElementById("kpiTotalFb").textContent = data.summary.total_feedback;
+        document.getElementById("kpiRelevancePct").textContent = data.summary.relevance_pct + "%";
+        document.getElementById("kpiAvgRating").textContent = data.summary.avg_rating ? data.summary.avg_rating + " ★" : "-";
+        document.getElementById("kpiSuggestions").textContent = data.summary.total_suggestions;
+        renderReportTables();
+      } catch {
+        showToast("Could not load report data.");
+      }
+    }
+
+    function renderReportTables() {
+      const lvl = document.getElementById("filterLevel").value;
+      const rel = document.getElementById("filterRelevant").value;
+      const fbRows = (reportCache.feedbacks || []).filter((r) => {
+        if (lvl !== "ALL" && r.level_code !== lvl) return false;
+        if (rel !== "ALL" && r.is_relevant !== rel) return false;
+        return true;
+      });
+
+      const fbBody = document.getElementById("fbTableBody");
+      if (!fbRows.length) {
+        fbBody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--onix-muted);">No course feedback responses yet.</td></tr>`;
+      } else {
+        fbBody.innerHTML = fbRows.map((r) => `
+          <tr>
+            <td style="white-space:nowrap;">${escapeHtml(r.created_at)}</td>
+            <td><strong>${escapeHtml(r.associate_name || "Anonymous")}</strong><br><span style="color:var(--onix-muted);font-size:11.5px;">${escapeHtml(r.associate_email || "")}</span></td>
+            <td><span class="skill-pill">${escapeHtml(r.level_code)}</span></td>
+            <td>${escapeHtml(r.course_title)}</td>
+            <td><span class="${r.is_relevant === "Yes" ? "badge-yes" : "badge-no"}">${escapeHtml(r.is_relevant)}</span></td>
+            <td>${r.rating ? escapeHtml(r.rating) + " ★" : "-"}</td>
+            <td>${escapeHtml(r.relevance_reason || "-")}</td>
+          </tr>
+        `).join("");
+      }
+
+      const sugRows = reportCache.suggestions || [];
+      const sugBody = document.getElementById("sugTableBody");
+      if (!sugRows.length) {
+        sugBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--onix-muted);">No suggestions submitted yet.</td></tr>`;
+      } else {
+        sugBody.innerHTML = sugRows.map((s) => `
+          <tr>
+            <td style="white-space:nowrap;">${escapeHtml(s.created_at)}</td>
+            <td><strong>${escapeHtml(s.associate_name || "Anonymous")}</strong><br><span style="color:var(--onix-muted);font-size:11.5px;">${escapeHtml(s.associate_email || "")}</span></td>
+            <td><span class="skill-pill">${escapeHtml(s.area)}</span></td>
+            <td>${escapeHtml(s.suggestion)}</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    renderEditor();
+  </script>
+</body>
+</html>

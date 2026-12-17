@@ -1,0 +1,240 @@
+{
+  "program_title": "Onix Sales New Joiner Training Program (101 / 201 / 301)",
+  "program_tagline": "Foundation · Build · Lead — Your Self-Paced Path to Enterprise Deal Mastery",
+  "program_subtitle": "A structured 10-week Udemy Business learning journey to master consultative selling, Google Cloud, data modernization, and generative & agentic AI.",
+  "footer_text": "Created by Onix L&D Team",
+  "levels": [
+    {
+      "id": "101",
+      "code": "101",
+      "pillar": "Foundation",
+      "weeks": "Weeks 1–2",
+      "title": "101 · Foundation — Core Selling Habits, Cloud & Data Basics",
+      "description": "Build your core consultative selling habits, executive communication foundation, and essential Google Cloud & Data Warehousing fluency before your first customer call.",
+      "courses": [
+        {
+          "id": "c101_1",
+          "title": "Sales Training: Practical Sales Techniques",
+          "skill_area": "Consultative selling",
+          "instructor": "Chris Croft · International speaker & author, 20+ years training sales teams",
+          "rating": "4.7★ · 117K learners",
+          "hours": 2.5,
+          "what_you_learn": "Rapport, needs discovery through questioning, features vs benefits, objection handling (“it’s too expensive”), closing.",
+          "why_onix": "The core 101 selling habits before a first customer call.",
+          "url": ""
+        },
+        {
+          "id": "c101_2",
+          "title": "Smart Tips: Communicate Clearly & Confidently at Work",
+          "skill_area": "Executive communication",
+          "instructor": "Deborah Grayson Riegel · Leadership communication faculty at Wharton, Duke & Columbia",
+          "rating": "4.5★ · 101K learners",
+          "hours": 3.0,
+          "what_you_learn": "Strong openings and closings, handling Q&A, tricky conversations, elevator pitch, influence.",
+          "why_onix": "The 30-second CXO opener and confident Q&A in discovery and readbacks.",
+          "url": ""
+        },
+        {
+          "id": "c101_3",
+          "title": "Google Cloud Digital Leader Certification",
+          "skill_area": "Google Cloud fundamentals",
+          "instructor": "Ranga Karanam · Founder of in28minutes, certified on AWS, Azure & Google Cloud",
+          "rating": "4.7★ · 86K learners",
+          "hours": 17.0,
+          "what_you_learn": "Compute, storage, databases, IAM and cloud architectures; prepares for Google’s Cloud Digital Leader exam.",
+          "why_onix": "Onix is Google-first; certified sellers are more credible with Google co-sell teams and customers.",
+          "url": ""
+        },
+        {
+          "id": "c101_4",
+          "title": "Data Warehouse Fundamentals for Beginners",
+          "skill_area": "Data and analytics modernization",
+          "instructor": "Alan Simon · Author of Data Warehousing For Dummies, 30+ years in data warehousing",
+          "rating": "4.5★ · 133K learners",
+          "hours": 5.0,
+          "what_you_learn": "Warehouse concepts, architecture, dimensional modeling, ETL vs ELT, cloud vs on-premises hosting.",
+          "why_onix": "Explains the Teradata, Netezza and Oracle estates Onix migrates, and what Eagle, Raven and Pelican automate.",
+          "url": ""
+        }
+      ],
+      "mcq_assessment": {
+        "title": "101 Foundation Assessment (MCQ)",
+        "description": "Complete this multiple-choice assessment covering all 101 Foundation courses before advancing to 201 Build.",
+        "url": ""
+      },
+      "role_play": {
+        "title": "101 Udemy Role Play Practice",
+        "description": "Apply your 101 consultative selling, CXO opener, and cloud/data fundamentals in the interactive Udemy Role Play simulation.",
+        "url": ""
+      }
+    },
+    {
+      "id": "201",
+      "code": "201",
+      "pillar": "Build",
+      "weeks": "Weeks 3–6",
+      "title": "201 · Build — Enterprise Discovery, Pipeline & AI Fluency",
+      "description": "Sharpen multi-stakeholder enterprise discovery, build high-converting LinkedIn pipelines, and lead credible Generative AI conversations.",
+      "courses": [
+        {
+          "id": "c201_1",
+          "title": "B2B Sales Masterclass: People-Focused Selling",
+          "skill_area": "Consultative selling",
+          "instructor": "Kevin “KD” Dorsey · InsideSales Top 10 Sales Leader, TOPO Sales Dev Exec of the Year",
+          "rating": "4.6★ · 132K learners",
+          "hours": 3.0,
+          "what_you_learn": "Discovery, demos and pitches, getting buy-in for next steps, follow-up, objections; assumes the basics.",
+          "why_onix": "Onix deals are long, multi-stakeholder enterprise sales; this sharpens discovery with CIOs and CDOs.",
+          "url": ""
+        },
+        {
+          "id": "c201_2",
+          "title": "LinkedIn Marketing, Lead Generation & B2B Sales for LinkedIn",
+          "skill_area": "Prospecting and social selling",
+          "instructor": "Udemy Business Masterclass",
+          "rating": "4.6★ · 31K learners",
+          "hours": 5.0,
+          "what_you_learn": "The LinkedIn Machine masterclass: LinkedIn marketing, lead generation, business development and B2B sales.",
+          "why_onix": "Helps sellers build a credible LinkedIn presence and open conversations with data and IT leaders before the first call.",
+          "url": ""
+        },
+        {
+          "id": "c201_3",
+          "title": "Be a Generative AI Leader – Google Cloud Certification",
+          "skill_area": "Generative and agentic AI",
+          "instructor": "in28minutes",
+          "rating": "4.6★ · 34K learners",
+          "hours": 5.0,
+          "what_you_learn": "AI, ML and GenAI fundamentals, Google Cloud GenAI services, prep for Google’s Generative AI Leader exam.",
+          "why_onix": "A business-level Google AI credential that backs Wingspan, Gemini Enterprise and Vertex AI conversations.",
+          "url": ""
+        },
+        {
+          "id": "c201_4",
+          "title": "AI for Business Leaders – AI Innovation in 10 Use Cases",
+          "skill_area": "Generative and agentic AI",
+          "instructor": "Prof. Dr. Ana-Maria Olteteanu · AI researcher and professor",
+          "rating": "4.4★ · 7K learners",
+          "hours": 7.0,
+          "what_you_learn": "Ten cross-industry AI use cases, the technologies behind them, and how to build an AI roadmap.",
+          "why_onix": "Helps sellers bring use-case ideas to discovery calls instead of generic AI talk.",
+          "url": ""
+        }
+      ],
+      "mcq_assessment": {
+        "title": "201 Build Assessment (MCQ)",
+        "description": "Validate your mastery of enterprise B2B discovery, LinkedIn pipeline building, and Generative AI use cases.",
+        "url": ""
+      },
+      "role_play": {
+        "title": "201 Udemy Role Play Practice",
+        "description": "Practice enterprise CIO/CDO discovery and GenAI use-case positioning in the 201 Udemy Role Play scenario.",
+        "url": ""
+      }
+    },
+    {
+      "id": "301",
+      "code": "301",
+      "pillar": "Lead",
+      "weeks": "Weeks 7–10",
+      "title": "301 · Lead — Negotiation, CFO Acumen & Executive Pitching",
+      "description": "Master procurement negotiation, CFO-level financial value cases, executive public speaking, and agentic AI strategy.",
+      "courses": [
+        {
+          "id": "c301_1",
+          "title": "Successful Negotiation: Master Your Negotiating Skills",
+          "skill_area": "Negotiation and closing",
+          "instructor": "Chris Croft",
+          "rating": "4.6★ · 110K learners",
+          "hours": 2.5,
+          "what_you_learn": "Walk-away points, tradeables, opening offers, spotting buyer tactics, trading concessions, closing.",
+          "why_onix": "Prepares sellers for procurement, MSA and SOW talks, fixed-fee migration pricing and Marketplace deals.",
+          "url": ""
+        },
+        {
+          "id": "c301_2",
+          "title": "An Entire MBA in 1 Course: Award Winning Business School Prof",
+          "skill_area": "Business and financial acumen",
+          "instructor": "Chris Haroun · Award-winning business school professor",
+          "rating": "4.4★ · 520K learners",
+          "hours": 8.0,
+          "what_you_learn": "Strategy, finance, cash flow, budgeting, raising capital and core MBA concepts in short lectures.",
+          "why_onix": "Lets sellers speak the CFO’s language when building TCO and value cases.",
+          "url": ""
+        },
+        {
+          "id": "c301_3",
+          "title": "Smart Tips: Public Speaking",
+          "skill_area": "Executive communication",
+          "instructor": "Deborah Grayson Riegel",
+          "rating": "4.7★ · 5K learners",
+          "hours": 2.5,
+          "what_you_learn": "Short lessons for busy professionals on speaking with impact.",
+          "why_onix": "Preparation for customer workshops and the 301 capstone pitch to the leadership panel.",
+          "url": ""
+        },
+        {
+          "id": "c301_4",
+          "title": "Intro to AI Agents and Agentic AI (AI Agents in 10 Use Cases)",
+          "skill_area": "Generative and agentic AI",
+          "instructor": "Udemy Business",
+          "rating": "4.6★ · Agentic AI Track",
+          "hours": 1.5,
+          "what_you_learn": "How agentic AI systems reason, plan, and execute enterprise workflows across real-world use cases.",
+          "why_onix": "Equips sellers to lead executive conversations on Agentic AI and Gemini Enterprise Agent Platform.",
+          "url": ""
+        }
+      ],
+      "mcq_assessment": {
+        "title": "301 Lead Assessment (MCQ)",
+        "description": "Complete the 301 Lead MCQ evaluation covering negotiation, CFO business cases, executive communication, and Agentic AI.",
+        "url": ""
+      },
+      "role_play": {
+        "title": "301 Udemy Role Play Practice",
+        "description": "Complete your capstone executive pitch & procurement negotiation simulation on Udemy Role Play.",
+        "url": ""
+      }
+    }
+  ],
+  "extra_courses": {
+    "enabled": true,
+    "title": "Additional Recommended Courses (Post-301 / Optional)",
+    "description": "Take these recommended courses after completing 301, or alongside a level when you have extra bandwidth.",
+    "courses": [
+      {
+        "id": "cextra_1",
+        "title": "B2B Outbound Lead Generation Mastery",
+        "skill_area": "Prospecting and social selling",
+        "instructor": "Udemy Business",
+        "rating": "4.5★ · 31K learners",
+        "hours": 1.5,
+        "what_you_learn": "Strategic outbound methods for generating B2B leads.",
+        "why_onix": "Gives sellers a repeatable outbound routine for booking first meetings on migration and AI offers.",
+        "url": ""
+      },
+      {
+        "id": "cextra_2",
+        "title": "AI Agents & Workflows – The Practical Guide",
+        "skill_area": "Generative and agentic AI",
+        "instructor": "Udemy Business",
+        "rating": "4.5★ · 95K learners",
+        "hours": 6.5,
+        "what_you_learn": "How to understand, use and build AI agents and workflows, both task-specific and general agents.",
+        "why_onix": "A hands-on feel for how agents work, so sellers can discuss agentic AI with confidence.",
+        "url": ""
+      },
+      {
+        "id": "cextra_3",
+        "title": "AI Leader: Generative AI & Agentic AI for Leaders & Founders",
+        "skill_area": "Generative and agentic AI",
+        "instructor": "Udemy Business",
+        "rating": "4.7★ · 59K learners",
+        "hours": 4.0,
+        "what_you_learn": "From AI strategist to AI leader: an actionable workshop for leaders on delivering measurable ROI with LLMs.",
+        "why_onix": "Frames GenAI in terms of strategy and measurable ROI, the language CXOs buy in.",
+        "url": ""
+      }
+    ]
+  }
+}
