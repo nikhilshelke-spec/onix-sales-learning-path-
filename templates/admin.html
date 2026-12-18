@@ -73,6 +73,32 @@
 
     <!-- TAB 1: Link & Course Manager -->
     <section id="tab-editor" class="tab-panel active">
+      <div class="section-card" style="padding:14px 18px;border-left:5px solid {% if cloud_sync_enabled %}#15803d{% else %}#f46262{% endif %};">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div style="font-size:13px;">
+            {% if cloud_sync_enabled %}
+            <strong style="color:#15803d;">&#10003; Permanent Cloud Sync Active</strong>
+            <span style="color:var(--onix-muted);"> &mdash; All saved links &amp; feedback persist automatically on GitHub <code>live-data</code> across every Render deploy.</span>
+            {% else %}
+            <strong style="color:#b91c1c;">&#9888; Enable Permanent Cloud Sync</strong>
+            <span style="color:var(--onix-muted);"> &mdash; Add <code>GITHUB_TOKEN</code> in Render Environment Variables so saved links never reset on redeploy.</span>
+            {% endif %}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" id="restoreDraftBtn" class="btn btn-outline" style="display:none;padding:6px 12px;font-size:12px;" onclick="restoreBrowserDraft()">
+              Restore Browser Draft
+            </button>
+            <a href="/api/admin/backup-json" class="btn btn-outline" style="padding:6px 12px;font-size:12px;">
+              ⬇ Backup Links (.json)
+            </a>
+            <label class="btn btn-outline" style="padding:6px 12px;font-size:12px;cursor:pointer;margin:0;">
+              ⬆ Restore Backup
+              <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" onchange="restoreBackupFile(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+
       <div class="section-card">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
           <h2 class="section-card-title" style="margin:0;">Program Header Settings</h2>
@@ -474,6 +500,7 @@
 
     async function saveCurriculum() {
       const payload = collectCurriculumFromDOM();
+      localStorage.setItem("onix_admin_curriculum_draft", JSON.stringify(payload));
       try {
         const res = await fetch("/api/admin/curriculum", {
           method: "POST",
@@ -488,11 +515,74 @@
         curriculumData = data.curriculum;
         renderEditor();
         refreshPreview();
-        showToast("All links saved! Associate View is updated.");
+        showToast(data.message || "All links saved!");
       } catch {
         showToast("Network error while saving.");
       }
     }
+
+    function checkBrowserDraft() {
+      const raw = localStorage.getItem("onix_admin_curriculum_draft");
+      if (!raw) return;
+      try {
+        const draft = JSON.parse(raw);
+        if (draft && draft.levels) {
+          document.getElementById("restoreDraftBtn").style.display = "inline-flex";
+        }
+      } catch {}
+    }
+
+    async function restoreBrowserDraft() {
+      const raw = localStorage.getItem("onix_admin_curriculum_draft");
+      if (!raw) return;
+      try {
+        const draft = JSON.parse(raw);
+        const res = await fetch("/api/admin/restore-json", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(draft),
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          curriculumData = data.curriculum;
+          renderEditor();
+          refreshPreview();
+          showToast(data.message);
+        }
+      } catch {
+        showToast("Could not restore browser draft.");
+      }
+    }
+
+    async function restoreBackupFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const res = await fetch("/api/admin/restore-json", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(parsed),
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          curriculumData = data.curriculum;
+          localStorage.setItem("onix_admin_curriculum_draft", JSON.stringify(curriculumData));
+          renderEditor();
+          refreshPreview();
+          showToast(data.message);
+        } else {
+          showToast(data.error || "Invalid backup file.");
+        }
+      } catch {
+        showToast("Could not read JSON backup file.");
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    checkBrowserDraft();
 
     async function syncToRender() {
       await saveCurriculum();

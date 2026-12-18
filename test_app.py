@@ -7,6 +7,9 @@ import shutil
 
 from openpyxl import load_workbook
 
+import os
+os.environ["SKIP_CLOUD_SYNC"] = "1"
+
 import app as portal_app
 
 

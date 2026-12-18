@@ -25,6 +25,13 @@ from flask import (
 )
 
 from excel_export import build_feedback_workbook
+from storage_sync import (
+    export_db_snapshot,
+    is_cloud_sync_enabled,
+    pull_file_from_github,
+    push_file_to_github,
+    restore_db_snapshot_if_empty,
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -87,12 +94,62 @@ def load_curriculum() -> dict:
             return json.load(fh)
 
 
-def save_curriculum(payload: dict) -> None:
-    """Persist curriculum JSON safely."""
+def save_curriculum(payload: dict) -> tuple[bool, str]:
+    """Persist curriculum JSON locally and sync to GitHub live-data branch if configured."""
+    raw_bytes = (json.dumps(payload, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     with _CURRICULUM_LOCK:
-        with open(CURRICULUM_PATH, "w", encoding="utf-8") as fh:
-            json.dump(payload, fh, indent=2, ensure_ascii=False)
-            fh.write("\n")
+        with open(CURRICULUM_PATH, "wb") as fh:
+            fh.write(raw_bytes)
+    if is_cloud_sync_enabled() and not os.environ.get("SKIP_CLOUD_SYNC"):
+        return push_file_to_github(
+            "curriculum.json",
+            raw_bytes,
+            f"Save learning path links ({now_ist_str()})",
+        )
+    return False, "Saved locally"
+
+
+def _sync_db_async() -> None:
+    """Push feedback & suggestions snapshot to GitHub live-data branch in background."""
+    if not is_cloud_sync_enabled() or os.environ.get("SKIP_CLOUD_SYNC"):
+        return
+
+    def _worker() -> None:
+        try:
+            with _DB_LOCK:
+                snapshot_bytes = export_db_snapshot(DB_PATH)
+            push_file_to_github(
+                "feedback_data.json",
+                snapshot_bytes,
+                f"Sync feedback snapshot ({now_ist_str()})",
+            )
+        except Exception:  # noqa: BLE001
+            pass
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
+def bootstrap_cloud_state() -> None:
+    """Restore saved links and feedback from GitHub live-data branch on startup."""
+    if os.environ.get("SKIP_CLOUD_SYNC"):
+        return
+    try:
+        remote_cur = pull_file_from_github("curriculum.json")
+        if remote_cur:
+            parsed = json.loads(remote_cur.decode("utf-8"))
+            if isinstance(parsed, dict) and parsed.get("levels"):
+                with _CURRICULUM_LOCK:
+                    with open(CURRICULUM_PATH, "w", encoding="utf-8") as fh:
+                        json.dump(parsed, fh, indent=2, ensure_ascii=False)
+                        fh.write("\n")
+    except Exception:  # noqa: BLE001
+        pass
+
+    try:
+        with _DB_LOCK:
+            restore_db_snapshot_if_empty(DB_PATH)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def find_course_meta(curriculum: dict, course_id: str) -> tuple[str, str] | None:
@@ -213,6 +270,7 @@ def submit_feedback():
             )
             conn.commit()
 
+    _sync_db_async()
     return jsonify({"ok": True, "message": "Thank you! Your feedback has been recorded."})
 
 
@@ -241,6 +299,7 @@ def submit_suggestion():
             )
             conn.commit()
 
+    _sync_db_async()
     return jsonify({"ok": True, "message": "Thank you! Your suggestion has been shared with the Onix L&D Team."})
 
 
@@ -265,7 +324,13 @@ def admin_page():
 
     curriculum = load_curriculum()
     git_available = (BASE_DIR / ".git").exists()
-    return render_template("admin.html", curriculum=curriculum, git_available=git_available)
+    cloud_sync_enabled = is_cloud_sync_enabled()
+    return render_template(
+        "admin.html",
+        curriculum=curriculum,
+        git_available=git_available,
+        cloud_sync_enabled=cloud_sync_enabled,
+    )
 
 
 @app.route("/admin/logout")
@@ -328,8 +393,45 @@ def admin_curriculum():
             course["what_you_learn"] = str(cu.get("what_you_learn", course.get("what_you_learn", ""))).strip()
             course["why_onix"] = str(cu.get("why_onix", course.get("why_onix", ""))).strip()
 
-    save_curriculum(current)
-    return jsonify({"ok": True, "message": "All links and curriculum updates saved successfully!", "curriculum": current})
+    synced, sync_msg = save_curriculum(current)
+    msg = (
+        "All links saved permanently to GitHub Cloud Storage!"
+        if synced
+        else "Links saved! (Add GITHUB_TOKEN in Render Env or use Backup JSON to keep across deploys.)"
+    )
+    return jsonify({"ok": True, "message": msg, "synced": synced, "sync_msg": sync_msg, "curriculum": current})
+
+
+@app.route("/api/admin/backup-json", methods=["GET"])
+@admin_required
+def admin_backup_json():
+    """Download curriculum.json backup file."""
+    data = json.dumps(load_curriculum(), indent=2, ensure_ascii=False).encode("utf-8")
+    from io import BytesIO
+    filename = f"Onix_Learning_Path_Links_{datetime.now(IST).strftime('%Y%m%d_%H%M')}.json"
+    return send_file(
+        BytesIO(data),
+        as_attachment=True,
+        download_name=filename,
+        mimetype="application/json",
+    )
+
+
+@app.route("/api/admin/restore-json", methods=["POST"])
+@admin_required
+def admin_restore_json():
+    """Restore curriculum links from a JSON backup."""
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict) or not payload.get("levels"):
+        return jsonify({"ok": False, "error": "Invalid backup JSON format."}), 400
+    synced, sync_msg = save_curriculum(payload)
+    return jsonify({
+        "ok": True,
+        "synced": synced,
+        "sync_msg": sync_msg,
+        "message": "Links restored from backup!" + (" Synced to cloud!" if synced else ""),
+        "curriculum": payload,
+    })
 
 
 @app.route("/api/admin/add-course", methods=["POST"])
@@ -479,6 +581,7 @@ def admin_sync_render():
 
 
 init_db()
+bootstrap_cloud_state()
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "4000"))
