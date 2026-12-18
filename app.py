@@ -182,8 +182,6 @@ def submit_feedback():
             rating_val = 0
         if rating_val < 1 or rating_val > 5:
             return jsonify({"ok": False, "error": "Please select a 1 to 5 star rating."}), 400
-        if not relevance_reason:
-            return jsonify({"ok": False, "error": "Please share how this course is relevant for you."}), 400
 
     created_at = now_ist_str()
     with _DB_LOCK:

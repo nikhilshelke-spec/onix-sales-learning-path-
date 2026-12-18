@@ -26,20 +26,23 @@ def run_tests() -> None:
         res = client.get("/")
         assert res.status_code == 200
         html = res.get_data(as_text=True)
+        assert "Cloud to <span>Close</span>" in html
         assert "The Onix Sales Team Learning Path" in html
-        assert "Cloud to Close" in html
+        assert "Your Self-Paced Path to Enterprise Deal Mastery" not in html
+        assert "Your 10-Week Roadmap" in html
+        assert "Open Course" in html
+        assert "Course Link Pending" not in html
         assert "Wingspan 2.0" in html
         assert "Created by" in html and "Onix L&amp;D Team" in html
         assert "/admin" not in html, "Associate view must NEVER expose /admin links!"
         assert "101" in html and "201" in html and "301" in html
 
-        # 2. Submit course feedback (Yes + reason + 5 stars)
+        # 2. Submit course feedback (Yes + 5 stars directly, no text required)
         fb_res = client.post(
             "/api/feedback",
             json={
                 "course_id": "c101_1",
                 "is_relevant": "Yes",
-                "relevance_reason": "Helps me handle pricing objections on discovery calls.",
                 "rating": 5,
                 "associate_name": "Test Seller",
                 "associate_email": "test.seller@onixnet.com",

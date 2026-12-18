@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{ curriculum.program_title }}</title>
+  <title>{{ curriculum.program_title }} · {{ curriculum.program_tagline }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -41,16 +41,14 @@
   </header>
   {% endif %}
 
-  <main class="container" {% if is_embed %}style="padding: 4px 0 24px; max-width: 100%;"{% endif %}>
-
-    <!-- Hero Banner -->
+  <main class="container" {% if is_embed %}style="padding: 4px 0 20px; max-width: 100%;"{% endif %}>
+    <!-- Hero Banner (PPT-inspired Cloud to Close + 101-201-301 Curve) -->
     <section class="hero-banner">
       <div class="hero-top-row">
         <div style="flex: 2; min-width: 280px;">
-          <div class="pillar-badge">Cloud to Close &middot; Foundation &middot; Build &middot; Lead</div>
-          <h1 class="hero-title">{{ curriculum.program_title }}</h1>
+          <div class="pillar-badge">Onix &middot; Udemy Business</div>
+          <h1 class="hero-title">Cloud to <span>Close</span></h1>
           <p class="hero-tagline">{{ curriculum.program_tagline }}</p>
-          <p class="hero-subtitle">{{ curriculum.program_subtitle }}</p>
 
           {% set total_courses = namespace(count=0) %}
           {% for lvl in curriculum.levels %}
@@ -67,28 +65,43 @@
             </div>
             <div class="stat-chip">
               <div class="stat-chip-val">{{ total_courses.count }}</div>
-              <div class="stat-chip-lbl">12 Core + 3 Electives</div>
+              <div class="stat-chip-lbl">Courses</div>
             </div>
             <div class="stat-chip">
-              <div class="stat-chip-val">62.5h</div>
-              <div class="stat-chip-lbl">Core (+12h Electives)</div>
+              <div class="stat-chip-val">{{ curriculum.levels | length }}</div>
+              <div class="stat-chip-lbl">Levels</div>
             </div>
             <div class="stat-chip">
               <div class="stat-chip-val">10</div>
-              <div class="stat-chip-lbl">Weeks · 101–301</div>
+              <div class="stat-chip-lbl">Weeks</div>
             </div>
           </div>
         </div>
 
-        <div class="hero-progress-box">
-          <div class="progress-header">
-            <span>My Learning Progress</span>
-            <span id="progressPercentText">0%</span>
+        <div class="hero-right-col">
+          <!-- 101 -> 201 -> 301 Ascending Path Visual -->
+          <div class="hero-curve-card" aria-hidden="true">
+            <svg width="260" height="104" viewBox="0 0 260 104" fill="none">
+              <path d="M 34 82 Q 105 70 132 50 T 222 22" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-dasharray="5 5" fill="none" />
+              <circle cx="34" cy="82" r="17" fill="#4fd1c5" />
+              <text x="34" y="86" text-anchor="middle" fill="#1a2a42" font-size="11.5" font-weight="800" font-family="Inter, sans-serif">101</text>
+              <circle cx="132" cy="50" r="19" fill="#90cdf4" />
+              <text x="132" y="54" text-anchor="middle" fill="#1a2a42" font-size="12" font-weight="800" font-family="Inter, sans-serif">201</text>
+              <circle cx="222" cy="24" r="22" fill="#f46262" stroke="rgba(255,255,255,0.5)" stroke-width="2" />
+              <text x="222" y="29" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" font-family="Inter, sans-serif">301</text>
+            </svg>
           </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="progressBarFill"></div>
+
+          <div class="hero-progress-box">
+            <div class="progress-header">
+              <span>My Learning Progress</span>
+              <span id="progressPercentText">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressBarFill"></div>
+            </div>
+            <div class="progress-caption" id="progressCountText">0 of {{ total_courses.count }} courses completed</div>
           </div>
-          <div class="progress-caption" id="progressCountText">0 of {{ total_courses.count }} courses marked complete</div>
         </div>
       </div>
     </section>
@@ -97,7 +110,7 @@
     <section class="associate-bar" aria-label="Associate Details">
       <div class="associate-bar-title">
         <span>👤</span>
-        <span>Your Details (used automatically when you submit course feedback)</span>
+        <span>Your Details (saved automatically for feedback)</span>
       </div>
       <div class="associate-fields">
         <input type="text" id="assocName" class="input-sm" placeholder="Your Full Name" autocomplete="name" />
@@ -105,26 +118,20 @@
       </div>
     </section>
 
-    <!-- Foundation -> Build -> Lead Roadmap Overview -->
+    <!-- 10-Week Roadmap Overview -->
     <section class="section-card">
-      <h2 class="section-card-title">Your 10-Week Roadmap &middot; Complete 101 &rarr; 201 &rarr; 301 in Order</h2>
+      <h2 class="section-card-title">Your 10-Week Roadmap</h2>
       <div class="roadmap-pillars">
         {% for level in curriculum.levels %}
         <a href="#level-{{ level.code }}" class="pillar-card {% if level.code == '201' %}accent{% endif %}">
-          <span class="pillar-num">{{ level.code }} &middot; {{ level.weeks }} &middot; {{ level.total_hours }}h</span>
+          <div class="pillar-card-top">
+            <span class="pillar-num">{{ level.code }} &middot; {{ level.weeks }}</span>
+            <span class="pillar-hours">{{ level.total_hours }}h</span>
+          </div>
           <h4>{{ level.pillar }}</h4>
           <p>{{ level.description }}</p>
         </a>
         {% endfor %}
-      </div>
-      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--onix-border);display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-        <span style="font-size:12px;font-weight:800;color:var(--onix-navy);text-transform:uppercase;letter-spacing:0.04em;margin-right:4px;">By the end of the path, you can:</span>
-        <span class="skill-pill">Sell consultatively</span>
-        <span class="skill-pill">Negotiate &amp; close</span>
-        <span class="skill-pill">Speak Google Cloud</span>
-        <span class="skill-pill">Explain data modernization</span>
-        <span class="skill-pill">Talk GenAI &amp; agentic AI</span>
-        <span class="skill-pill">Present to executives</span>
       </div>
     </section>
 
@@ -135,10 +142,9 @@
         <div>
           <div class="level-header-badge">Level {{ level.code }} &middot; {{ level.pillar }} &middot; {{ level.weeks }}</div>
           <h2>{{ level.title }}</h2>
-          <p>{{ level.description }}</p>
         </div>
         <div class="level-count-pill">
-          {{ level.total_hours }} hrs &middot; {{ level.courses | length }} Courses + MCQ + Role Play
+          {{ level.total_hours }}h &middot; {{ level.courses | length }} Courses + MCQ + Role Play
         </div>
       </div>
 
@@ -148,7 +154,7 @@
           <div class="course-top">
             <div style="flex: 1; min-width: 260px;">
               <div class="course-meta-row">
-                <span class="skill-pill">{{ course.skill_area }}</span>
+                <span class="skill-topic-badge">{{ course.skill_area }}</span>
                 <span class="hours-pill">{{ course.hours }} hrs</span>
                 {% if course.rating %}
                 <span class="rating-pill">{{ course.rating }}</span>
@@ -161,39 +167,40 @@
             </div>
 
             <div class="course-actions">
-              <button type="button" class="done-toggle" data-done-btn="{{ course.id }}" onclick="toggleCourseDone('{{ course.id }}')">
-                <span class="done-icon">☐</span>
-                <span>Mark Done</span>
-              </button>
               {% if course.url %}
               <a href="{{ course.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
                 Open Course &rsaquo;
               </a>
               {% else %}
-              <span class="btn btn-disabled" title="Link will be activated by Onix L&D Team">
-                Course Link Pending
-              </span>
+              <button type="button" class="btn btn-disabled" onclick="showToast('Course link will be updated by Onix L&D soon.')">
+                Open Course &rsaquo;
+              </button>
               {% endif %}
+
+              <button type="button" class="done-toggle" data-done-btn="{{ course.id }}" onclick="toggleCourseDone('{{ course.id }}')">
+                <span class="done-icon">☐</span>
+                <span>Mark Done</span>
+              </button>
             </div>
           </div>
 
           <div class="course-details-grid">
-            <div>
+            <div class="detail-box">
               <div class="detail-label">What You'll Learn</div>
               <p class="detail-text">{{ course.what_you_learn }}</p>
             </div>
-            <div>
+            <div class="detail-box onix-why">
               <div class="detail-label">Why It Matters at Onix</div>
               <p class="detail-text">{{ course.why_onix }}</p>
             </div>
           </div>
 
-          <!-- Inline Course Feedback -->
+          <!-- Inline Course Feedback (Yes -> Direct Star Rating, No Textarea) -->
           <div class="feedback-box" id="fb-box-{{ course.id }}">
             <div class="feedback-prompt-row">
               <span class="feedback-label">
                 <span>💬</span>
-                <span>Share your feedback on this course — <strong>Is this relevant for you?</strong></span>
+                <span>Share your feedback on this course &mdash; <strong>Is this relevant for you?</strong></span>
               </span>
               <div class="feedback-yn-group">
                 <button type="button" class="yn-btn" data-yn="Yes" onclick="selectRelevance('{{ course.id }}', 'Yes', this)">Yes</button>
@@ -203,36 +210,39 @@
 
             <div class="feedback-expand" id="fb-expand-{{ course.id }}">
               <div id="fb-yes-fields-{{ course.id }}" style="display: none;">
-                <label style="display:block;font-size:13px;font-weight:700;color:var(--onix-navy);margin-bottom:6px;">
-                  How is this relevant for you?
-                </label>
-                <textarea id="fb-reason-{{ course.id }}" class="textarea-field" rows="2" placeholder="Share how this course helps in your sales role, customer calls, or deal conversations..."></textarea>
-
-                <div style="margin-top: 12px;">
-                  <span style="display:block;font-size:13px;font-weight:700;color:var(--onix-navy);">
-                    Rate this course (1 to 5 Stars)
-                  </span>
-                  <div class="star-row" id="stars-{{ course.id }}">
-                    {% for s in range(1, 6) %}
-                    <button type="button" class="star-btn" data-star="{{ s }}" onclick="setRating('{{ course.id }}', {{ s }})" aria-label="Rate {{ s }} stars">&#9733;</button>
-                    {% endfor %}
-                    <span id="star-label-{{ course.id }}" style="font-size:12.5px;font-weight:600;color:var(--onix-muted);margin-left:6px;">Select 1–5 stars</span>
+                <div class="feedback-inline-rating">
+                  <div>
+                    <div style="font-size:13px;font-weight:700;color:var(--onix-navy);margin-bottom:4px;">
+                      How is this relevant for you?
+                    </div>
+                    <div class="star-row" id="stars-{{ course.id }}">
+                      {% for s in range(1, 6) %}
+                      <button type="button" class="star-btn" data-star="{{ s }}" onclick="setRating('{{ course.id }}', {{ s }})" aria-label="Rate {{ s }} stars">&#9733;</button>
+                      {% endfor %}
+                      <span id="star-label-{{ course.id }}" style="font-size:12px;font-weight:600;color:var(--onix-muted);margin-left:6px;">Select 1–5 stars</span>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <span class="status-msg" id="fb-status-yes-{{ course.id }}"></span>
+                    <button type="button" class="btn btn-coral" onclick="submitCourseFeedback('{{ course.id }}')">
+                      Submit Rating
+                    </button>
                   </div>
                 </div>
               </div>
 
               <div id="fb-no-fields-{{ course.id }}" style="display: none;">
-                <label style="display:block;font-size:13px;font-weight:700;color:var(--onix-navy);margin-bottom:6px;">
-                  Optional: What would make this topic more relevant for your role?
-                </label>
-                <textarea id="fb-no-reason-{{ course.id }}" class="textarea-field" rows="2" placeholder="Optional comment..."></textarea>
-              </div>
-
-              <div class="feedback-footer-row">
-                <span class="status-msg" id="fb-status-{{ course.id }}"></span>
-                <button type="button" class="btn btn-coral" onclick="submitCourseFeedback('{{ course.id }}')">
-                  Submit Feedback
-                </button>
+                <div class="feedback-inline-rating">
+                  <span style="font-size:13px;font-weight:600;color:var(--onix-muted);">
+                    Recorded as Not Relevant &mdash; submit to save your response.
+                  </span>
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <span class="status-msg" id="fb-status-no-{{ course.id }}"></span>
+                    <button type="button" class="btn btn-coral" onclick="submitCourseFeedback('{{ course.id }}')">
+                      Submit
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -243,7 +253,7 @@
       <!-- Level Milestone Links: MCQ Assessment + Udemy Role Play -->
       <div class="milestones-grid">
         <div class="milestone-card mcq">
-          <div>
+          <div style="flex:1;min-width:200px;">
             <span class="milestone-tag">{{ level.code }} Assessment &middot; MCQ</span>
             <h3>{{ level.mcq_assessment.title }}</h3>
             <p>{{ level.mcq_assessment.description }}</p>
@@ -251,16 +261,18 @@
           <div>
             {% if level.mcq_assessment.url %}
             <a href="{{ level.mcq_assessment.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-              Take {{ level.code }} MCQ Assessment &rsaquo;
+              Take MCQ &rsaquo;
             </a>
             {% else %}
-            <span class="btn btn-disabled">Assessment Link Coming Soon</span>
+            <button type="button" class="btn btn-disabled" onclick="showToast('MCQ Assessment link will be updated by Onix L&D soon.')">
+              Open MCQ &rsaquo;
+            </button>
             {% endif %}
           </div>
         </div>
 
         <div class="milestone-card roleplay">
-          <div>
+          <div style="flex:1;min-width:200px;">
             <span class="milestone-tag">{{ level.code }} Practice &middot; Udemy Role Play</span>
             <h3>{{ level.role_play.title }}</h3>
             <p>{{ level.role_play.description }}</p>
@@ -268,10 +280,12 @@
           <div>
             {% if level.role_play.url %}
             <a href="{{ level.role_play.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-coral">
-              Launch {{ level.code }} Udemy Role Play &rsaquo;
+              Launch Role Play &rsaquo;
             </a>
             {% else %}
-            <span class="btn btn-disabled">Udemy Role Play Link Coming Soon</span>
+            <button type="button" class="btn btn-disabled" onclick="showToast('Udemy Role Play link will be updated by Onix L&D soon.')">
+              Open Role Play &rsaquo;
+            </button>
             {% endif %}
           </div>
         </div>
@@ -286,9 +300,8 @@
         <div>
           <div class="level-header-badge">Electives &middot; Any Time</div>
           <h2>{{ curriculum.extra_courses.title }}</h2>
-          <p>{{ curriculum.extra_courses.description }}</p>
         </div>
-        <div class="level-count-pill">12 hrs &middot; {{ curriculum.extra_courses.courses | length }} Electives</div>
+        <div class="level-count-pill">12h &middot; {{ curriculum.extra_courses.courses | length }} Electives</div>
       </div>
 
       <div class="courses-stack">
@@ -297,7 +310,7 @@
           <div class="course-top">
             <div style="flex: 1; min-width: 260px;">
               <div class="course-meta-row">
-                <span class="skill-pill">{{ course.skill_area }}</span>
+                <span class="skill-topic-badge">{{ course.skill_area }}</span>
                 <span class="hours-pill">{{ course.hours }} hrs</span>
                 {% if course.rating %}
                 <span class="rating-pill">{{ course.rating }}</span>
@@ -309,26 +322,29 @@
               {% endif %}
             </div>
             <div class="course-actions">
-              <button type="button" class="done-toggle" data-done-btn="{{ course.id }}" onclick="toggleCourseDone('{{ course.id }}')">
-                <span class="done-icon">☐</span>
-                <span>Mark Done</span>
-              </button>
               {% if course.url %}
               <a href="{{ course.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
                 Open Course &rsaquo;
               </a>
               {% else %}
-              <span class="btn btn-disabled">Course Link Pending</span>
+              <button type="button" class="btn btn-disabled" onclick="showToast('Course link will be updated by Onix L&D soon.')">
+                Open Course &rsaquo;
+              </button>
               {% endif %}
+
+              <button type="button" class="done-toggle" data-done-btn="{{ course.id }}" onclick="toggleCourseDone('{{ course.id }}')">
+                <span class="done-icon">☐</span>
+                <span>Mark Done</span>
+              </button>
             </div>
           </div>
 
           <div class="course-details-grid">
-            <div>
+            <div class="detail-box">
               <div class="detail-label">What You'll Learn</div>
               <p class="detail-text">{{ course.what_you_learn }}</p>
             </div>
-            <div>
+            <div class="detail-box onix-why">
               <div class="detail-label">Why It Matters at Onix</div>
               <p class="detail-text">{{ course.why_onix }}</p>
             </div>
@@ -338,7 +354,7 @@
             <div class="feedback-prompt-row">
               <span class="feedback-label">
                 <span>💬</span>
-                <span>Share your feedback on this course — <strong>Is this relevant for you?</strong></span>
+                <span>Share your feedback on this course &mdash; <strong>Is this relevant for you?</strong></span>
               </span>
               <div class="feedback-yn-group">
                 <button type="button" class="yn-btn" data-yn="Yes" onclick="selectRelevance('{{ course.id }}', 'Yes', this)">Yes</button>
@@ -348,31 +364,39 @@
 
             <div class="feedback-expand" id="fb-expand-{{ course.id }}">
               <div id="fb-yes-fields-{{ course.id }}" style="display: none;">
-                <label style="display:block;font-size:13px;font-weight:700;color:var(--onix-navy);margin-bottom:6px;">
-                  How is this relevant for you?
-                </label>
-                <textarea id="fb-reason-{{ course.id }}" class="textarea-field" rows="2" placeholder="Share how this course helps in your sales role..."></textarea>
-                <div style="margin-top: 12px;">
-                  <span style="display:block;font-size:13px;font-weight:700;color:var(--onix-navy);">Rate this course (1 to 5 Stars)</span>
-                  <div class="star-row" id="stars-{{ course.id }}">
-                    {% for s in range(1, 6) %}
-                    <button type="button" class="star-btn" data-star="{{ s }}" onclick="setRating('{{ course.id }}', {{ s }})" aria-label="Rate {{ s }} stars">&#9733;</button>
-                    {% endfor %}
-                    <span id="star-label-{{ course.id }}" style="font-size:12.5px;font-weight:600;color:var(--onix-muted);margin-left:6px;">Select 1–5 stars</span>
+                <div class="feedback-inline-rating">
+                  <div>
+                    <div style="font-size:13px;font-weight:700;color:var(--onix-navy);margin-bottom:4px;">
+                      How is this relevant for you?
+                    </div>
+                    <div class="star-row" id="stars-{{ course.id }}">
+                      {% for s in range(1, 6) %}
+                      <button type="button" class="star-btn" data-star="{{ s }}" onclick="setRating('{{ course.id }}', {{ s }})" aria-label="Rate {{ s }} stars">&#9733;</button>
+                      {% endfor %}
+                      <span id="star-label-{{ course.id }}" style="font-size:12px;font-weight:600;color:var(--onix-muted);margin-left:6px;">Select 1–5 stars</span>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <span class="status-msg" id="fb-status-yes-{{ course.id }}"></span>
+                    <button type="button" class="btn btn-coral" onclick="submitCourseFeedback('{{ course.id }}')">
+                      Submit Rating
+                    </button>
                   </div>
                 </div>
               </div>
+
               <div id="fb-no-fields-{{ course.id }}" style="display: none;">
-                <label style="display:block;font-size:13px;font-weight:700;color:var(--onix-navy);margin-bottom:6px;">
-                  Optional: What would make this topic more relevant?
-                </label>
-                <textarea id="fb-no-reason-{{ course.id }}" class="textarea-field" rows="2" placeholder="Optional comment..."></textarea>
-              </div>
-              <div class="feedback-footer-row">
-                <span class="status-msg" id="fb-status-{{ course.id }}"></span>
-                <button type="button" class="btn btn-coral" onclick="submitCourseFeedback('{{ course.id }}')">
-                  Submit Feedback
-                </button>
+                <div class="feedback-inline-rating">
+                  <span style="font-size:13px;font-weight:600;color:var(--onix-muted);">
+                    Recorded as Not Relevant &mdash; submit to save your response.
+                  </span>
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <span class="status-msg" id="fb-status-no-{{ course.id }}"></span>
+                    <button type="button" class="btn btn-coral" onclick="submitCourseFeedback('{{ course.id }}')">
+                      Submit
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -386,34 +410,31 @@
     <section class="suggestion-box" id="suggestions-section">
       <div class="suggestion-trigger" onclick="toggleSuggestionForm()" role="button" tabindex="0">
         <div>
-          <h3>💡 Have Suggestions or Inputs for Improvement?</h3>
-          <p>Click here to share ideas, missing topics, or suggestions to make this Onix Sales Learning Path even better.</p>
+          <h3>💡 Suggestions or Inputs for Improvement</h3>
+          <p>Click here to share ideas or feedback for the Onix Sales Learning Path.</p>
         </div>
-        <button type="button" class="btn btn-outline" id="suggestionToggleBtn">Click to Add Input +</button>
+        <button type="button" class="btn btn-outline" id="suggestionToggleBtn">Add Input +</button>
       </div>
 
       <div class="suggestion-form" id="suggestionForm">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
           <div>
-            <label style="display:block;font-size:12.5px;font-weight:700;color:var(--onix-navy);margin-bottom:4px;">Area / Section</label>
+            <label style="display:block;font-size:12px;font-weight:700;color:var(--onix-navy);margin-bottom:4px;">Area / Section</label>
             <select id="sugArea" class="select-field">
               <option value="General Program">General Program</option>
-              <option value="101 Foundation">101 Foundation</option>
+              <option value="101 Foundations">101 Foundations</option>
               <option value="201 Build">201 Build</option>
               <option value="301 Lead">301 Lead</option>
               <option value="MCQ Assessments & Role Plays">MCQ Assessments &amp; Udemy Role Plays</option>
             </select>
           </div>
           <div>
-            <label style="display:block;font-size:12.5px;font-weight:700;color:var(--onix-navy);margin-bottom:4px;">Your Name (Optional)</label>
+            <label style="display:block;font-size:12px;font-weight:700;color:var(--onix-navy);margin-bottom:4px;">Your Name (Optional)</label>
             <input type="text" id="sugNameMirror" class="input-field" placeholder="Auto-synced with top profile" />
           </div>
         </div>
 
-        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--onix-navy);margin-bottom:4px;">
-          Your Suggestion / Improvement Input
-        </label>
-        <textarea id="sugText" class="textarea-field" rows="3" placeholder="Tell us what courses, role-play scenarios, or resources you'd like to see added or improved..."></textarea>
+        <textarea id="sugText" class="textarea-field" rows="2" placeholder="Share suggestions, missing topics, or improvements..."></textarea>
 
         <div class="feedback-footer-row">
           <span class="status-msg" id="sugStatus"></span>
@@ -499,7 +520,7 @@
       const pct = Math.round((completedCount / total) * 100);
       document.getElementById("progressPercentText").textContent = pct + "%";
       document.getElementById("progressBarFill").style.width = pct + "%";
-      document.getElementById("progressCountText").textContent = `${completedCount} of ${cards.length} courses marked complete`;
+      document.getElementById("progressCountText").textContent = `${completedCount} of ${cards.length} courses completed`;
     }
 
     function toggleCourseDone(courseId) {
@@ -513,7 +534,7 @@
       renderProgress();
     }
 
-    // Inline course feedback
+    // Inline course feedback (Yes -> direct 1-5 stars, No -> direct submit)
     function selectRelevance(courseId, value, btnEl) {
       feedbackState[courseId] = feedbackState[courseId] || { rating: 0 };
       feedbackState[courseId].relevant = value;
@@ -527,7 +548,8 @@
       document.getElementById(`fb-expand-${courseId}`).classList.add("open");
       document.getElementById(`fb-yes-fields-${courseId}`).style.display = value === "Yes" ? "block" : "none";
       document.getElementById(`fb-no-fields-${courseId}`).style.display = value === "No" ? "block" : "none";
-      document.getElementById(`fb-status-${courseId}`).textContent = "";
+      document.getElementById(`fb-status-yes-${courseId}`).textContent = "";
+      document.getElementById(`fb-status-no-${courseId}`).textContent = "";
     }
 
     function setRating(courseId, stars) {
@@ -538,13 +560,14 @@
         const val = Number(btn.getAttribute("data-star"));
         btn.classList.toggle("active", val <= stars);
       });
-      const labels = ["", "1 / 5 · Needs Improvement", "2 / 5 · Fair", "3 / 5 · Good", "4 / 5 · Very Relevant", "5 / 5 · Highly Relevant"];
+      const labels = ["", "1 / 5", "2 / 5", "3 / 5", "4 / 5", "5 / 5"];
       document.getElementById(`star-label-${courseId}`).textContent = labels[stars] || "";
     }
 
     async function submitCourseFeedback(courseId) {
       const state = feedbackState[courseId] || {};
-      const statusEl = document.getElementById(`fb-status-${courseId}`);
+      const isYes = state.relevant === "Yes";
+      const statusEl = document.getElementById(isYes ? `fb-status-yes-${courseId}` : `fb-status-no-${courseId}`);
       statusEl.className = "status-msg";
 
       if (!state.relevant) {
@@ -553,23 +576,14 @@
         return;
       }
 
-      let reason = "";
       let rating = null;
-      if (state.relevant === "Yes") {
-        reason = document.getElementById(`fb-reason-${courseId}`).value.trim();
+      if (isYes) {
         rating = state.rating || 0;
-        if (!reason) {
-          statusEl.classList.add("err");
-          statusEl.textContent = "Please mention how this course is relevant for you.";
-          return;
-        }
         if (rating < 1 || rating > 5) {
           statusEl.classList.add("err");
-          statusEl.textContent = "Please select a 1 to 5 star rating.";
+          statusEl.textContent = "Please select 1–5 stars.";
           return;
         }
-      } else {
-        reason = document.getElementById(`fb-no-reason-${courseId}`).value.trim();
       }
 
       try {
@@ -579,7 +593,7 @@
           body: JSON.stringify({
             course_id: courseId,
             is_relevant: state.relevant,
-            relevance_reason: reason,
+            relevance_reason: "",
             rating: rating,
             associate_name: nameInput.value.trim(),
             associate_email: emailInput.value.trim(),
@@ -592,7 +606,7 @@
           return;
         }
         statusEl.classList.add("ok");
-        statusEl.textContent = "✓ Feedback saved! Thank you.";
+        statusEl.textContent = "✓ Saved! Thank you.";
         showToast("Course feedback recorded!");
       } catch {
         statusEl.classList.add("err");
@@ -605,7 +619,7 @@
       const form = document.getElementById("suggestionForm");
       const btn = document.getElementById("suggestionToggleBtn");
       const isOpen = form.classList.toggle("open");
-      btn.textContent = isOpen ? "Collapse -" : "Click to Add Input +";
+      btn.textContent = isOpen ? "Collapse -" : "Add Input +";
       if (isOpen) {
         document.getElementById("sugText").focus();
       }
@@ -643,7 +657,7 @@
         }
         textEl.value = "";
         statusEl.classList.add("ok");
-        statusEl.textContent = "✓ Thank you! Your input was sent to the Onix L&D Team.";
+        statusEl.textContent = "✓ Thank you! Sent to Onix L&D Team.";
         showToast("Suggestion submitted to Onix L&D!");
       } catch {
         statusEl.classList.add("err");
