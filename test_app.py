@@ -37,6 +37,11 @@ def run_tests() -> None:
         assert "/admin" not in html, "Associate view must NEVER expose /admin links!"
         assert "101" in html and "201" in html and "301" in html
 
+        # 1b. Ping keep-alive endpoint
+        ping_res = client.get("/ping")
+        assert ping_res.status_code == 200
+        assert ping_res.get_json()["status"] == "ok"
+
         # 2. Submit course feedback (Yes + 5 stars directly, no text required)
         fb_res = client.post(
             "/api/feedback",

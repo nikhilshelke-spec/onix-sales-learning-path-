@@ -155,6 +155,12 @@ def healthz():
     return jsonify({"status": "ok", "service": "onix-sales-learning-path"})
 
 
+@app.route("/ping")
+def ping():
+    """Lightweight keep-alive endpoint for Render free-tier uptime checks."""
+    return jsonify({"status": "ok", "message": "Sales Learning Path is awake"}), 200
+
+
 @app.route("/api/feedback", methods=["POST"])
 def submit_feedback():
     """Save course relevance & 1-5 rating feedback from an associate."""
