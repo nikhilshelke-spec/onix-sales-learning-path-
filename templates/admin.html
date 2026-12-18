@@ -625,6 +625,11 @@
     }
 
     renderEditor();
+
+    // Keep server warm every 4 minutes while Admin is open
+    setInterval(() => {
+      fetch("/ping", { cache: "no-store" }).catch(() => {});
+    }, 4 * 60 * 1000);
   </script>
 </body>
 </html>

@@ -2,8 +2,8 @@ name: Keep Portal Awake
 
 on:
   schedule:
-    # Run every 10 minutes to prevent Render free-tier spin-down
-    - cron: '*/10 * * * *'
+    # Run every 5 minutes to prevent Render free-tier spin-down (15-min idle limit)
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 jobs:
@@ -12,5 +12,10 @@ jobs:
     steps:
       - name: Ping Onix Sales Learning Path on Render
         run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://onix-sales-learning-path.onrender.com/ping)
+          STATUS=$(curl -s --retry 2 --max-time 30 -o /dev/null -w "%{http_code}" https://onix-sales-learning-path.onrender.com/ping)
           echo "Ping response status: $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            sleep 5
+            STATUS2=$(curl -s --max-time 30 -o /dev/null -w "%{http_code}" https://onix-sales-learning-path.onrender.com/ping)
+            echo "Retry response status: $STATUS2"
+          fi
