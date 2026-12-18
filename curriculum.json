@@ -23,7 +23,7 @@
           "hours": 2.5,
           "what_you_learn": "Rapport, needs discovery through questioning, features vs benefits, objection handling (“it’s too expensive”), closing.",
           "why_onix": "The core selling habits every associate needs before a first customer call.",
-          "url": ""
+          "url": "https://onix.udemy.com/course/master-successful-selling/"
         },
         {
           "id": "c101_2",
@@ -34,7 +34,7 @@
           "hours": 3.0,
           "what_you_learn": "Strong openings and closings, handling Q&A, tricky conversations, the elevator pitch, influence.",
           "why_onix": "The 30-second CXO opener and confident Q&A in discovery calls and readbacks.",
-          "url": ""
+          "url": "https://onix.udemy.com/course/communicatebrilliantly/"
         },
         {
           "id": "c101_3",
@@ -45,7 +45,7 @@
           "hours": 17.0,
           "what_you_learn": "Compute, storage, databases, IAM and cloud architectures; prepares for Google’s Cloud Digital Leader exam.",
           "why_onix": "Onix is Google-first; certified sellers are more credible with Google co-sell teams and customers.",
-          "url": ""
+          "url": "https://onix.udemy.com/course/google-cloud-digital-leader-certification/"
         },
         {
           "id": "c101_4",
@@ -56,7 +56,7 @@
           "hours": 5.0,
           "what_you_learn": "Warehouse concepts, architecture, dimensional modeling, ETL vs ELT, cloud vs on-premises hosting.",
           "why_onix": "Explains the Teradata, Netezza and Oracle estates Onix migrates, and what Eagle, Raven and Pelican automate.",
-          "url": ""
+          "url": "https://onix.udemy.com/course/data-warehouse-fundamentals-for-beginners/"
         }
       ],
       "mcq_assessment": {
