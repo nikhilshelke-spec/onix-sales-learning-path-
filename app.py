@@ -44,7 +44,7 @@ _DB_LOCK = threading.Lock()
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or "onix-sales-ld-secret-2026-key"
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD") or "OnixLD@2026"
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD") or "Onix@123"
 
 
 def now_ist_str() -> str:

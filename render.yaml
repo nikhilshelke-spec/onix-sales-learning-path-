@@ -8,6 +8,6 @@ services:
     autoDeploy: true
     envVars:
       - key: ADMIN_PASSWORD
-        value: OnixLD@2026
+        value: Onix@123
       - key: SECRET_KEY
         generateValue: true
